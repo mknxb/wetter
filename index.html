@@ -382,6 +382,37 @@ footer{max-width:1200px;margin:0 auto;color:var(--mu);font-size:.72rem;line-heig
   padding-block:4px calc(22px + env(safe-area-inset-bottom,0px));padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
 footer a{color:var(--accent)}
 @media (prefers-reduced-motion:no-preference){.fade{animation:fd .6s ease-out both}@keyframes fd{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:none}}}
+/* Webcams */
+.camgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.cam{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:rgba(0,0,0,.25);min-width:0}
+.cam .f{position:relative;height:0;padding-top:62.5%}
+.cam iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
+.cam .t{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;font-size:.78rem;color:var(--mu)}
+.cam .t b{color:var(--tx,#eef3fb);font-weight:600}
+.cam .t a{color:var(--accent);text-decoration:none;white-space:nowrap}
+.cam .t small{display:block;font-size:.68rem;font-weight:400}
+.cam-weit{margin:10px 0 0;font-size:.8rem}.cam-weit a{color:var(--accent)}
+.cam .t .r{display:flex;align-items:center;gap:12px}
+.cam-fs{border:1px solid var(--line);background:none;color:var(--accent);border-radius:999px;padding:4px 11px;font:600 .76rem var(--f-body);cursor:pointer;white-space:nowrap}
+/* Vollbild innerhalb der App (kein Verlassen der Seite): Karte füllt den Bildschirm, ein Tipp auf „Zurück“ schließt */
+.cam.vo{position:fixed;top:0;left:0;right:0;bottom:0;z-index:2000;border-radius:0;border:0;background:#000;display:flex;flex-direction:column}
+.cam.vo .f{flex:1 1 auto;height:auto;padding-top:0}
+/* Player nicht zur Hochformat-Säule strecken (zeigt sonst das Bild doppelt): Bildformat 16:10, mittig auf Schwarz */
+.cam.vo .f{display:flex;align-items:center;justify-content:center;background:#000}
+.cam.vo iframe{position:static;width:100%;height:62.5vw;max-height:100%}
+.cam.vo .t{order:-1;padding:max(10px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 10px max(14px,env(safe-area-inset-left,0px));background:#0c1426;font-size:.9rem}
+.cam.vo .cam-fs{padding:8px 16px;font-size:.9rem;background:var(--accent);color:var(--ink);border-color:var(--accent)}
+.cam.vo .t a{display:none}
+body.cam-vo{overflow:hidden}
+/* Querformat am Handy: keine Kopfzeile, nur ein schwebender Zurück-Knopf, damit das Bild die ganze Höhe bekommt */
+@media (orientation:landscape) and (max-height:520px){
+.cam.vo .t{position:absolute;top:0;left:0;right:0;z-index:3;order:0;background:transparent;padding:max(8px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px));pointer-events:none;justify-content:flex-end}
+.cam.vo .t > span:first-child{display:none}
+.cam.vo .cam-fs{pointer-events:auto;opacity:.92;padding:6px 14px;font-size:.8rem}
+.cam.vo iframe{height:100%}
+}
+/* backdrop-filter der Karte würde „fixed“ an die Karte binden statt an den Bildschirm → im Vollbild aus */
+body.cam-vo #card-cams{-webkit-backdrop-filter:none;backdrop-filter:none}
 </style>
 </head>
 <body>
@@ -473,6 +504,17 @@ footer a{color:var(--accent)}
     </section>
   </aside>
 
+  <section class="card full" id="card-cams">
+    <h2>Webcams <small id="cam-quelle">in der Nähe</small></h2>
+    <div class="seg" id="cam-mode" role="group" aria-label="Anzeige">
+      <button type="button" data-m="live" aria-pressed="true">Live</button>
+      <button type="button" data-m="day" aria-pressed="false">Tagesverlauf</button>
+    </div>
+    <div class="camgrid" id="camgrid"><div class="load">Lade Webcams …</div></div>
+    <p class="cam-weit" id="cam-weit"></p>
+    <div class="note" id="cam-note">Bilder und Streams kommen direkt von Windy und den jeweiligen Betreibern (z. B. feratel, Panomax). Dabei wird deine IP-Adresse an diese Anbieter übermittelt. Nicht jede Kamera sendet rund um die Uhr, nachts oft nur dunkel.</div>
+  </section>
+
   <section class="card full" id="rueckblick">
     <h2>Rückblick</h2>
     <div class="tabs" role="tablist" id="rb-tabs">
@@ -530,6 +572,11 @@ const START_JE = {by: "blaibach", hu: "budapest", at: "kramsach"};
 /* Übersetzungen Deutsch → Ungarisch. Schlüssel ist der deutsche Text; fehlt ein Eintrag, bleibt Deutsch stehen.
    {0}, {1} … sind Platzhalter für Werte. */
 const HU_TXT = {
+  // Webcams
+  "Webcams":"Webkamerák", "Live":"Élő", "Tagesverlauf":"Napi lejátszás", "Anzeige":"Megjelenítés", "Lade Webcams …":"Webkamerák betöltése …",
+  "Vollbild":"Teljes képernyő", "Zurück zur App":"Vissza az alkalmazáshoz", "in der Nähe":"a közelben", "in der Nähe von {0}":"{0} közelében", "öffnen":"megnyitás",
+  "Bilder und Streams kommen direkt von Windy und den jeweiligen Betreibern (z. B. feratel, Panomax). Dabei wird deine IP-Adresse an diese Anbieter übermittelt. Nicht jede Kamera sendet rund um die Uhr, nachts oft nur dunkel.":
+    "A képek és élő közvetítések közvetlenül a Windytől és az üzemeltetőktől (pl. feratel, Panomax) érkeznek. Ennek során az IP-címed eljut ezekhez a szolgáltatókhoz. Nem minden kamera közvetít éjjel-nappal, éjszaka gyakran csak sötét a kép.",
   // Kopf, Überschriften, Ladehinweise
   "Bayerischer Wald · Böhmerwald":"Bajor-erdő · Cseh-erdő", "Ungarn · Budapest · Balaton":"Magyarország · Budapest · Balaton",
   "Heute im Bayerwald":"Ma a Bajor-erdőben", "Heute in Ungarn":"Ma Magyarországon", "Heute in Tirol":"Ma Tirolban", "Tirol · Unterinntal · Zillertal":"Tirol · Alsó-Inn-völgy · Ziller-völgy", "100 km um den Ort, AT und DE":"100 km-en belül, AT és DE",
@@ -3070,16 +3117,99 @@ function initOrt() {
     showStar();
   });
   showStar();
+  baueWebcams();
   sel.addEventListener("change", () => {
     if (!ORTE[sel.value]) return;
     ORT = {key: sel.value, ...ORTE[sel.value]};
     showStar();
+    baueWebcams();
     if (HU || AT) initSzeneHU();
     for (const id of ["chart","days","st-jetzt"]) $(id).innerHTML = `<div class="load">${TR("Lade …")}</div>`;
     $("hours").innerHTML = ""; $("st-12h").innerHTML = "";
     $("odl").innerHTML = '<div class="load">Lade …</div>'; $("odl-spark").innerHTML = ""; $("odl-cz").innerHTML = ""; $("odl-skala").innerHTML = ""; ODLV.open = null; forceODL = true;
     $("rb-body").innerHTML = '<div class="load">Lade Archiv …</div>'; $("pegel").innerHTML = '<div class="load">Lade …</div>';
     refresh();
+  });
+}
+/* ---------- Webcams: Windy-Player, je Ort die nächstgelegenen Kameras ---------- */
+const CAMKEY = "wetter-cam-modus";
+let camModus = lsGet(CAMKEY) === "day" ? "day" : "live";
+// Jede Kamera gehört fest zu den Orten in "orte" (Kamera steht in diesem Ort). Orte ohne eigene Kamera zeigen KEINE Webcam-Karte.
+// id = Windy-Webcam-ID (Player-Einbettung geprüft); nde/nhu = optionaler Zusatz unter dem Titel
+const WEBCAMS = [
+  {id:"1746057268", orte:["koetzting"], lat:49.1767, lon:12.8547, de:"Bad Kötzting – Rathaus", hu:"Bad Kötzting – városháza"},
+  {id:"1367422908", orte:["cham"], lat:49.2210, lon:12.6600, de:"Cham – Stadtpfarrkirche St. Jakob", hu:"Cham – Szent Jakab plébániatemplom", nde:"Blick nach Nordwesten", nhu:"kilátás északnyugat felé"},
+  {id:"1793902075", orte:["arber"], lat:49.1125, lon:13.1350, de:"Großer Arber – Arber-Stadl", hu:"Großer Arber – Arber-Stadl"},
+  {id:"1592498076", orte:["zwiesel"], lat:49.0236, lon:13.2312, de:"Zwiesel – Krankenhaus", hu:"Zwiesel – kórház", nde:"Blick über die Stadt", nhu:"kilátás a városra"},
+  {id:"1327243740", orte:["deggendorf"], lat:48.8353, lon:12.9644, de:"Deggendorf – Altstadt", hu:"Deggendorf – óváros"},
+  {id:"1706619375", orte:["deggendorf"], lat:48.8000, lon:13.0100, de:"Deggendorf – Gut Aiderbichl", hu:"Deggendorf – Gut Aiderbichl", nde:"Panomax-Panorama", nhu:"Panomax-panoráma"},
+  {id:"1299837060", orte:["kramsach"], lat:47.4436, lon:11.8761, de:"Kramsach – Reintaler See", hu:"Kramsach – Reintaler See"},
+  {id:"1793913044", orte:["fuegen"], lat:47.3486, lon:11.8536, de:"Fügen – Therme", hu:"Fügen – fürdő (Therme)"},
+  {id:"1674123367", orte:["veszprem"], lat:47.1000, lon:17.9100, de:"Veszprém – Füredi utca", hu:"Veszprém – Füredi utca", nde:"Straßenkamera Richtung Zentrum", nhu:"útkamera a belváros felé"},
+  {id:"1255261318", orte:["veszprem"], lat:47.0930, lon:17.9093, de:"Veszprém – Vörösmarty Mihály tér", hu:"Veszprém – Vörösmarty Mihály tér"},
+  {id:"1674122248", orte:["siofok"], lat:46.9047, lon:18.0490, de:"Siófok – Vak Bottyán út", hu:"Siófok – Vak Bottyán út", nde:"Straßenkamera, Blick Richtung Budapest", nhu:"útkamera, Budapest felé"},
+  {id:"1294221464", orte:["budapest"], lat:47.4815, lon:19.0560, de:"Budapest – Duna utca", hu:"Budapest – Duna utca"},
+  {id:"1623585620", orte:["budapest"], lat:47.5500, lon:19.0800, de:"Budapest – Himmelskamera Nord", hu:"Budapest – égbolt-kamera (észak)", nde:"zeigt Wolken und Himmel", nhu:"felhőket és az égboltot mutatja"}
+];
+const CAM_MAX = 5;        // höchstens so viele Kameras je Ort
+const CAM_CUSTOMKM = 3;   // eigener Standort (?lat=&lon=): nur Kameras höchstens so weit entfernt
+const camUrl = id => `https://webcams.windy.com/webcams/public/embed/player/${id}/${camModus}`;
+let camInit = false;
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+function camVoll(an, el) {   // Vollbild: echtes Browser-Vollbild, wo das Gerät es erlaubt (iPad, Computer); sonst füllt die Karte den App-Bildschirm
+  document.querySelectorAll("#camgrid .cam.vo").forEach(c => { c.classList.remove("vo"); c.querySelector(".cam-fs").textContent = "⛶ " + TR("Vollbild"); });
+  document.body.classList.toggle("cam-vo", !!an);
+  if (an && el) {
+    el.classList.add("vo"); el.querySelector(".cam-fs").textContent = "✕ " + TR("Zurück zur App");
+    const rq = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (rq) { try { const pr = rq.call(el); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {} }
+  } else if (fsEl()) {
+    const ex = document.exitFullscreen || document.webkitExitFullscreen;
+    if (ex) { try { const pr = ex.call(document); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {} }
+  }
+}
+// Verlässt man das echte Vollbild per Geste oder Esc, geht auch die Karte zurück in die App
+["fullscreenchange", "webkitfullscreenchange"].forEach(ev => document.addEventListener(ev, () => { if (!fsEl() && document.querySelector("#camgrid .cam.vo")) camVoll(false); }));
+function camsFuerOrt() {
+  if (ORT.key === "custom") return WEBCAMS.filter(c => km(ORT.lat, ORT.lon, c.lat, c.lon) <= CAM_CUSTOMKM).slice(0, CAM_MAX);
+  return WEBCAMS.filter(c => c.orte.includes(ORT.key)).slice(0, CAM_MAX);
+}
+function baueWebcams() {
+  const grid = $("camgrid"); if (!grid) return;
+  const liste = camsFuerOrt();
+  camVoll(false);
+  $("card-cams").hidden = !liste.length;   // keine passende Kamera: gar nichts anzeigen
+  grid.innerHTML = "";
+  if (!liste.length) { $("cam-weit").innerHTML = ""; }
+  else {
+    $("cam-quelle").textContent = ORT.name;
+    for (const c of liste) {
+      const titel = ZW(c.de, c.hu), nb = c.nde ? ZW(c.nde, c.nhu) : "";
+      const d = document.createElement("div"); d.className = "cam";
+      d.innerHTML = `<div class="f"><iframe loading="lazy" allowfullscreen referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-presentation"></iframe></div>`
+        + `<div class="t"><span><b></b><small></small></span><span class="r"><a target="_blank" rel="noopener"></a><button type="button" class="cam-fs"></button></span></div>`;
+      const f = d.querySelector("iframe"); f.title = titel; f.dataset.id = c.id; f.src = camUrl(c.id);
+      d.querySelector("b").textContent = titel;
+      d.querySelector("small").textContent = nb;
+      d.querySelector(".cam-fs").textContent = "⛶ " + TR("Vollbild");
+      const a = d.querySelector("a"); a.href = `https://www.windy.com/webcams/${c.id}`; a.textContent = TR("öffnen") + " ↗";
+      grid.appendChild(d);
+    }
+    $("cam-weit").innerHTML = `<a href="https://www.windy.com/-Webcams/webcams?${ORT.lat},${ORT.lon},10" target="_blank" rel="noopener">${esc(ZW("Alle Webcams in der Umgebung bei Windy", "Az összes webkamera a környéken (Windy)"))} ↗</a>`;
+  }
+  document.querySelectorAll("#cam-mode button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === camModus));
+  if (camInit) return;
+  camInit = true;
+  $("camgrid").addEventListener("click", e => {
+    const b = e.target.closest(".cam-fs"); if (!b) return;
+    const c = b.closest(".cam"); camVoll(!c.classList.contains("vo"), c);
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") camVoll(false); });
+  $("cam-mode").addEventListener("click", e => {
+    const b = e.target.closest("button[data-m]"); if (!b || b.dataset.m === camModus) return;
+    camModus = b.dataset.m === "day" ? "day" : "live"; lsSet(CAMKEY, camModus === "day" ? "day" : null);
+    document.querySelectorAll("#cam-mode button").forEach(x => x.setAttribute("aria-pressed", x.dataset.m === camModus));
+    document.querySelectorAll("#camgrid iframe").forEach(f => { f.src = camUrl(f.dataset.id); });
   });
 }
 /* ---------- Karten: kleine Lagekarte in den Details und große Kartenansicht je Bereich ---------- */
