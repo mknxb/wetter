@@ -364,7 +364,9 @@ h2 small{font:500 .72rem var(--f-body);letter-spacing:.04em;text-transform:none;
 .pgx{cursor:pointer;grid-template-columns:minmax(0,1fr) auto 14px}
 .pgx::after{content:"";width:7px;height:7px;border-right:2px solid var(--mu);border-bottom:2px solid var(--mu);transform:rotate(45deg);justify-self:center;transition:transform .2s;margin-top:-4px}
 .pgx[aria-expanded="true"]::after{transform:rotate(-135deg);margin-top:4px;border-color:var(--accent)}
-/* Seen und Speicher: Balken 0 bis 100 % */
+.lage::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--lc);margin-right:6px;vertical-align:1px}.pv .lage{white-space:nowrap}
+.pt .up{color:var(--amber)}.pt .dn{color:var(--accent)}.rn .lage{font-weight:600;color:var(--fg)}.rn .lage::before{width:7px;height:7px;margin-right:4px}
+/* Balken für Seen (0 bis 100 %) und Flüsse (tiefster Stand bis Meldestufe 1) */
 .pgx.spk::after{grid-column:3;grid-row:1}.spk .fb{grid-column:1 / -1;grid-row:2;min-width:0;padding-bottom:4px}
 .fb-b{position:relative;height:16px;border-radius:8px;overflow:hidden;border:1px solid rgba(140,196,255,.35);
   background:repeating-linear-gradient(135deg,rgba(140,196,255,.13) 0 4px,transparent 4px 9px)}
@@ -500,7 +502,7 @@ body.cam-vo #card-cams{-webkit-backdrop-filter:none;backdrop-filter:none}
   <svg class="ridge" id="ridge" viewBox="0 0 1200 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
   <div class="hero-in">
     <div class="topbar">
-      <span class="brand"><span class="testbadge">Testseite · Stand 02.01. 17:45</span> <span id="brand-txt">Bayerischer Wald · Böhmerwald</span></span>
+      <span class="brand"><span class="testbadge">Testseite · Stand 02.01. 18:30</span> <span id="brand-txt">Bayerischer Wald · Böhmerwald</span></span>
       <span class="umsch"><span class="tg" id="region-tg" role="group" aria-label="Region"><button type="button" data-region="by" aria-pressed="true">Bayerwald</button><button type="button" data-region="at" aria-pressed="false">Tirol</button><button type="button" data-region="hu" aria-pressed="false">Magyarország</button></span>
         <span class="tg" id="lang-tg" role="group" aria-label="Sprache"><button type="button" data-lang="de" aria-pressed="true">DE</button><button type="button" data-lang="hu" aria-pressed="false">HU</button></span></span>
       <span class="stand"><span id="stand">lädt …</span>
@@ -881,7 +883,7 @@ const HU_TXT = {
   "Ambrosia": "parlagfű",
   "keine Sichtdaten": "nincs látótávolság-adat",
   "Regen, Chamb, Donau": "Regen, Chamb, Duna",
-  "Testseite · Stand 02.01. 17:45": "Tesztoldal · 01.02. 17:45",
+  "Testseite · Stand 02.01. 18:30": "Tesztoldal · 01.02. 18:30",
   "Wind im Umkreis": "Szél a környéken",
   "Wetterkarte": "Időjárási térkép",
   "⤢ Vollbild": "⤢ Teljes képernyő",
@@ -1901,13 +1903,54 @@ const PEGEL_KM_S = (s) => {
   const l = pLage(s);
   return l ? km(ORT.lat, ORT.lon, l.lat, l.lon) : null;
 };
-function pRow(s, nr) {
+const LAGEN = {
+  niedrig: ["#5b9be0", "niedrig", "alacsony"],
+  normal: ["#3f9d6b", "unauffällig", "nyugodt"],
+  erhoeht: ["#b08a1e", "erhöht", "emelkedett"],
+  hoch: ["#e07b1f", "hoch", "magas"],
+  stufe: ["#d9473b", "", ""]
+};
+const pegelArchiv = (s) => ((s.hu ? ARC.pegelTageHU : ARC.pegelTage) || []).filter((x) => String(x.id) === s.id && x.mittel != null);
+function flussLage(s) {
+  var _a, _b, _c;
+  if (s.level == null || SPEICHER[s.id]) return null;
+  const A = pegelArchiv(s), ms = (s.hu ? s.ms : (_a = ARC.ms) == null ? void 0 : _a[s.id]) || {}, m1 = (_b = ms["1"]) != null ? _b : null, stufe = s.stage > 0 ? Math.min(4, s.stage) : 0;
+  if (!stufe && A.length < 20) return null;
+  const lo = Math.min(s.level, ...A.map((x) => +x.min)), hi = Math.max(s.level, ...A.map((x) => +x.max)), oben = m1 != null ? m1 : hi;
+  const p = Math.max(0, Math.min(1, (s.level - lo) / Math.max(1, oben - lo)));
+  const k = stufe ? "stufe" : m1 == null && hi - lo < 30 ? "normal" : p < 0.1 ? "niedrig" : p < (m1 == null ? 0.75 : 0.6) ? "normal" : p < 0.85 || m1 == null ? "erhoeht" : "hoch";
+  const wort = stufe ? "".concat(s.hu ? TR("Alarmstufe") : ZW("Meldestufe", "jelzőszint"), " ").concat(stufe) : ZW(LAGEN[k][1], LAGEN[k][2]);
+  const naechste = stufe ? ms[String(stufe + 1)] : m1, name = "".concat(s.hu ? TR("Alarmstufe") : ZW("Meldestufe", "jelzőszint"), " ").concat(stufe + 1);
+  const bis = naechste != null && naechste > s.level ? ZW("Noch ".concat(Math.round(naechste - s.level), " cm bis ").concat(name, "."), "Még ".concat(Math.round(naechste - s.level), " cm (").concat(stufe + 1, ". ").concat(s.hu ? "készültségi fok" : "jelzőszint", ").")) : "";
+  return {
+    k,
+    wort,
+    farbe: LAGEN[k][0],
+    p: stufe ? 1 : p,
+    bis,
+    seit: (_c = A[0]) == null ? void 0 : _c.datum,
+    links: ZW("tiefster Stand ".concat(Math.round(lo), " cm"), "legalacsonyabb ".concat(Math.round(lo), " cm")),
+    rechts: m1 != null ? "".concat(s.hu ? TR("Alarmstufe") : ZW("Meldestufe", "jelzőszint"), " 1: ").concat(m1, " cm") : ZW("höchster Stand ".concat(Math.round(hi), " cm"), "legmagasabb ".concat(Math.round(hi), " cm"))
+  };
+}
+function pegelHinweis(s) {
+  var _a;
+  const d = s && ((_a = pegelArchiv(s)[0]) == null ? void 0 : _a.datum);
+  if (!d) return "";
+  const t = d.split("-");
+  return '<div class="unit">'.concat(s.hu ? ZW("„Unauffällig“ = deutlich unter Alarmstufe 1. Ohne Alarmstufe zählt der höchste Stand seit ".concat(t[2], ".").concat(t[1], ".").concat(t[0], "."), "„Nyugodt” = jóval az 1. készültségi fok alatt. Ahol nincs ilyen fok, ott a ".concat(t.join("."), ". óta mért legmagasabb vízállás számít.")) : ZW("„Unauffällig“ = deutlich unter Meldestufe 1. Ohne Meldestufe zählt der höchste Stand seit ".concat(t[2], ".").concat(t[1], ".").concat(t[0], "."), "„Nyugodt” = jóval az 1. jelzőszint alatt. Ahol nincs jelzőszint, ott a ".concat(t.join("."), ". óta mért legmagasabb vízállás számít.")), "</div>");
+}
+function pRow(s, nr, kompakt) {
   if (SPEICHER[s.id] && s.level != null) return speicherRow(s);
   const tr = pTrend(s);
-  const tt = tr && Math.abs(tr.d) >= 2 ? '<span class="pt '.concat(tr.d > 0 ? "up" : "dn", '">').concat(tr.d > 0 ? "▲" : "▼", " ").concat(tr.d > 0 ? "+" : "").concat(Math.round(tr.d), " cm/").concat(Math.round(tr.hrs), " h</span>") : '<span class="pt">'.concat(TR("gleich"), "</span>");
-  const ms = s.stage > 0 ? '<span class="ms ms'.concat(Math.min(4, s.stage), '">MS ').concat(s.stage, "</span>") : "";
-  const name = esc(s.name);
-  return '<div class="pg pgx" role="button" tabindex="0" data-id="'.concat(esc(s.id), '" aria-expanded="false"><div class="nm"><b>').concat(nr ? '<span class="nr">'.concat(nr, "</span>") : "").concat(name, " ").concat(ms, "</b><small>").concat(PEGEL_KM[s.id] != null ? Math.round(PEGEL_KM[s.id]) + " km · " : "").concat(esc(s.river) + (s.flow != null ? " · " + f1(s.flow) + " m³/s" : "") + (s.hint ? " · " + esc(s.hint) : ""), '</small></div>\n    <div class="pv">').concat(/see|talsperre/i.test(s.name + s.river) && s.level > 100 ? "<b>".concat(s.level.toLocaleString(LOC, { minimumFractionDigits: 2, maximumFractionDigits: 2 }), "</b> ").concat(ZW("m ü. NN", "m tszf.")) : s.level != null ? "<b>".concat(Math.round(s.level), "</b> cm").concat(tt) : "<b>".concat(f1(s.flow), "</b> m³/s"), "</div></div>");
+  return flussZeile(s, nr, "".concat(PEGEL_KM[s.id] != null ? Math.round(PEGEL_KM[s.id]) + " km · " : "").concat(esc(s.river) + (s.flow != null ? " · " + f1(s.flow) + " m³/s" : "") + (s.hint ? " · " + esc(s.hint) : "")), tr == null ? void 0 : tr.d, tr == null ? void 0 : tr.hrs, kompakt);
+}
+function flussZeile(s, nr, info, d, std, kompakt) {
+  const L_ = flussLage(s), ruhig = d != null && Math.abs(d) < 2, cm = Math.abs(Math.round(d != null ? d : 0)), h = Math.round(std != null ? std : 0);
+  const pfeil = d == null || ruhig ? "" : ' <span class="'.concat(d > 0 ? "up" : "dn", '">').concat(d > 0 ? "▲" : "▼").concat(cm, "</span>");
+  const trend = d == null ? "" : ruhig ? ZW("Gleichbleibend.", "Változatlan.") : d > 0 ? ZW("Steigt: +".concat(cm, " cm in ").concat(h, " h."), "Emelkedik: +".concat(cm, " cm, ").concat(h, " óra alatt.")) : ZW("Fällt: −".concat(cm, " cm in ").concat(h, " h."), "Süllyed: −".concat(cm, " cm, ").concat(h, " óra alatt."));
+  const balken = L_ && !kompakt ? '<div class="fb"><div class="fb-b"><i style="width:'.concat(Math.max(2, L_.p * 100).toFixed(1), "%;background:").concat(L_.farbe, '"></i></div>\n      <div class="fb-s"><span>').concat(L_.links, "</span><span>").concat(L_.rechts, "</span></div><p>").concat([trend, L_.bis].filter(Boolean).join(" "), "</p></div>") : "";
+  return '<div class="pg pgx'.concat(balken ? " spk" : "", '" role="button" tabindex="0" data-id="').concat(esc(s.id), '" aria-expanded="false"><div class="nm"><b>').concat(nr ? '<span class="nr">'.concat(nr, "</span>") : "").concat(esc(s.name), "</b><small>").concat(info, '</small></div>\n    <div class="pv">').concat(L_ ? '<b class="lage" style="--lc:'.concat(L_.farbe, '">').concat(L_.wort, '</b><span class="pt">').concat(Math.round(s.level), " cm").concat(balken ? "" : pfeil, "</span>") : s.level != null ? "<b>".concat(Math.round(s.level), '</b> cm<span class="pt">').concat(pfeil || TR("gleich"), "</span>") : "<b>".concat(f1(s.flow), "</b> m³/s"), "</div>").concat(balken, "</div>");
 }
 const PGV = { range: "7", std: {} };
 function pgOpen(row) {
@@ -1950,7 +1993,7 @@ async function pegelStunden(id) {
 }
 async function pgVerlauf(box, s) {
   var _a;
-  const range = PGV.range, see = /see|talsperre/i.test(s.name + s.river) && s.level > 100;
+  const range = PGV.range, see = /see|talsperre/i.test(s.river) && s.level > 300;
   const seg = '<div class="seg">'.concat([["7", "7 Tage"], ["30", "30 Tage"], ["365", "1 Jahr"]].map(([k, t]) => '<button type="button" data-r="'.concat(k, '" aria-pressed="').concat(range === k, '">').concat(TR(t), "</button>")).join(""), "</div>");
   const SP = SPEICHER[s.id], tf = SP ? SP.wert : ((v) => v);
   const ms = (s.hu ? s.ms : (_a = ARC.ms) == null ? void 0 : _a[s.id]) || {}, unit = SP ? SP.unit : see ? "m" : "cm", yF = SP ? SP.yF : ((v) => see ? nf(v, 2) : nf(v, 0));
@@ -2053,8 +2096,7 @@ function rollRows(list, start) {
     const s = x.s, tr = pTrend(s);
     const val = SPEICHER[s.id] && s.level != null ? "".concat(ZW("ca.", "kb."), " ").concat(Math.round(SPEICHER[s.id].stand(s.level).p), " %") : s.level != null ? "".concat(Math.round(s.level), "<small> cm</small>") : "".concat(f1(s.flow), "<small> m³/s</small>");
     const t = tr && Math.abs(tr.d) >= 2 ? '<em class="'.concat(tr.d > 0 ? "up" : "dn", '">').concat(tr.d > 0 ? "▲" : "▼").concat(Math.abs(Math.round(tr.d)), "</em>") : "<em></em>";
-    const ms = s.stage > 0 ? ' <span class="ms ms'.concat(Math.min(4, s.stage), '">MS ').concat(s.stage, "</span>") : "";
-    return '<div class="rr" data-id="'.concat(esc(s.id), '"><span class="rk">').concat(start + i, '</span><span class="rn"><b>').concat(esc(s.name), "</b>").concat(ms, "<small>").concat(esc(s.river), " · ").concat(Math.round(x.d), ' km</small></span><span class="rv">').concat(val, "</span>").concat(t, "</div>");
+    return '<div class="rr" data-id="'.concat(esc(s.id), '"><span class="rk">').concat(start + i, '</span><span class="rn"><b>').concat(esc(s.name), "</b><small>").concat(((l) => l ? '<span class="lage" style="--lc:'.concat(l.farbe, '">').concat(l.wort, "</span> · ") : "")(flussLage(s))).concat(esc(s.river), " · ").concat(Math.round(x.d), ' km</small></span><span class="rv">').concat(val, "</span>").concat(t, "</div>");
   }).join("");
 }
 document.addEventListener("click", (e) => {
@@ -2150,12 +2192,12 @@ async function loadPegel() {
   if (mitLage.length >= 3) {
     const near = mitLage.slice(0, 3), rest = mitLage.slice(3);
     PEGEL_KM = Object.fromEntries(mitLage.map((x) => [x.s.id, x.d]));
-    mid = '<div class="grp"><div class="grp-h">'.concat(ZW("Flusspegel", "Folyami vízmércék"), " <small>").concat(TR("nach Entfernung zu {0}", esc(ORT.name)), "</small></div>") + near.map((x, i) => pRow(x.s, i + 1)).join("") + (rest.length ? '<div class="roll" id="pg-roll" data-auto="'.concat(rest.length > 4 ? 1 : 0, '"><div class="roll-in">').concat(rollRows(rest, 4)).concat(rest.length > 4 ? rollRows(rest, 4) : "", "</div></div>") + '<details class="pall"><summary>'.concat(ZW("Alle ".concat(rest.length, " weiteren Pegel als Liste"), "További ".concat(rest.length, " vízmérce listája")), "</summary>").concat(rest.map((x, i) => pRow(x.s, i + 4)).join(""), "</details>") : "") + "</div>";
+    mid = '<div class="grp"><div class="grp-h">'.concat(ZW("Flusspegel", "Folyami vízmércék"), " <small>").concat(TR("nach Entfernung zu {0}", esc(ORT.name)), "</small></div>") + near.map((x, i) => pRow(x.s, i + 1)).join("") + (rest.length ? '<div class="roll" id="pg-roll" data-auto="'.concat(rest.length > 4 ? 1 : 0, '"><div class="roll-in">').concat(rollRows(rest, 4)).concat(rest.length > 4 ? rollRows(rest, 4) : "", "</div></div>") + '<details class="pall"><summary>'.concat(ZW("Alle ".concat(rest.length, " weiteren Pegel als Liste"), "További ".concat(rest.length, " vízmérce listája")), "</summary>").concat(rest.map((x, i) => pRow(x.s, i + 4, true)).join(""), "</details>") : "") + "</div>";
   } else {
     PEGEL_KM = {};
-    mid = '<div class="subh">'.concat(ZW("Für", "Ehhez:"), " ").concat(esc(ORT.name), "</div>") + key.map(pRow).join("") + '<details class="pall"><summary>'.concat(ZW("Alle ".concat(st.length, " Pegel der Region"), "A régió mind a(z) ".concat(st.length, " vízmércéje")), "</summary>").concat(order.map((r) => '<div class="subh">'.concat(esc(r), "</div>") + groups[r].map(pRow).join("")).join(""), "</details>");
+    mid = '<div class="subh">'.concat(ZW("Für", "Ehhez:"), " ").concat(esc(ORT.name), "</div>") + key.map((s, i) => pRow(s, i + 1)).join("") + '<details class="pall"><summary>'.concat(ZW("Alle ".concat(st.length, " Pegel der Region"), "A régió mind a(z) ".concat(st.length, " vízmércéje")), "</summary>").concat(order.map((r) => '<div class="subh">'.concat(esc(r), "</div>") + groups[r].map((s) => pRow(s, 0, true)).join("")).join(""), "</details>");
   }
-  $("pegel").innerHTML = banner + regenBlock() + seenBlock + mid + (Object.keys(LG).length ? karteLink("pegel") : "") + ZW('<div class="unit">Stand '.concat(hhmm(new Date(data.updated))).concat(UHR).concat(age > 120 ? " · älter als 2 Stunden" : "", " · Quelle: Hochwassernachrichtendienst Bayern · Pegel antippen für den Verlauf</div>"), '<div class="unit">Frissítve '.concat(hhmm(new Date(data.updated))).concat(age > 120 ? " · 2 óránál régebbi" : "", " · Forrás: bajor árvízjelző szolgálat (HND) · koppintson a vízmércére az idősorért</div>"));
+  $("pegel").innerHTML = banner + regenBlock() + seenBlock + mid + (Object.keys(LG).length ? karteLink("pegel") : "") + pegelHinweis(st.find((s) => !SPEICHER[s.id] && pegelArchiv(s).length)) + ZW('<div class="unit">Stand '.concat(hhmm(new Date(data.updated))).concat(UHR).concat(age > 120 ? " · älter als 2 Stunden" : "", " · Quelle: Hochwassernachrichtendienst Bayern · Pegel antippen für den Verlauf</div>"), '<div class="unit">Frissítve '.concat(hhmm(new Date(data.updated))).concat(age > 120 ? " · 2 óránál régebbi" : "", " · Forrás: bajor árvízjelző szolgálat (HND) · koppintson a vízmércére az idősorért</div>"));
   initRoll($("pg-roll"));
   karteNeu("pegel");
 }
@@ -3959,7 +4001,7 @@ async function loadPegelHU() {
   if (!HUDATA) await loadHU();
   const all = (((_a = HUDATA == null ? void 0 : HUDATA.gewaesser) == null ? void 0 : _a.pegel) || []).filter((g) => g.stand != null || g.aktuell != null);
   if (!all.length) throw new Error(TR("keine Pegelwerte"));
-  if (!ARC.pegelTageHU) fetchText(ARCHIV + "pegel-hu-tage.csv").then((t) => {
+  if (!ARC.pegelTageHU) await fetchText(ARCHIV + "pegel-hu-tage.csv").then((t) => {
     ARC.pegelTageHU = parseCsv(t);
   }).catch(() => {
   });
@@ -3968,14 +4010,12 @@ async function loadPegelHU() {
   const ST = all.map(huPegelStation), byId = Object.fromEntries(ST.map((s) => [s.id, s]));
   window.PEGEL_DATA = { stations: ST, updated: HUDATA.updated };
   const haupt = all.find((g) => g.id === PEGEL_HAUPT[ORT.key]) || [...all].sort((a, b) => km(ORT.lat, ORT.lon, a.lat, a.lon) - km(ORT.lat, ORT.lon, b.lat, b.lon))[0];
-  const zeile = (g, nr) => {
+  const zeile = (g, nr, kompakt) => {
     var _a2;
     const s = byId[g.id], tr = ((_a2 = g.stunden) == null ? void 0 : _a2.length) > 3 ? pTrend(s) : null;
     const d = tr ? tr.d : g.aenderung, std = tr ? Math.round(tr.hrs) : 24;
-    const tt = d == null ? "" : Math.abs(d) >= 2 ? '<span class="pt '.concat(d > 0 ? "up" : "dn", '">').concat(d > 0 ? "▲ +" : "▼ ").concat(Math.round(d), " cm/").concat(std, " h</span>") : '<span class="pt">'.concat(TR("gleich"), "</span>");
-    const ms = g.stufeOk ? '<span class="ms ms'.concat(s.stage, '">').concat(TR("Alarmstufe"), "</span>") : "";
     const info = ["".concat(Math.round(km(ORT.lat, ORT.lon, g.lat, g.lon)), " km"), g.gewaesser, g.abfluss != null ? "".concat(Math.round(g.abfluss), " m³/s") : "", g.wassertemp != null ? "".concat(TR("Wasser"), " ").concat(f1(g.wassertemp), " °C") : ""].filter(Boolean).join(" · ");
-    return '<div class="pg pgx" role="button" tabindex="0" data-id="'.concat(esc(g.id), '" aria-expanded="false"><div class="nm"><b>').concat(nr ? '<span class="nr">'.concat(nr, "</span>") : "").concat(esc(s.name), " ").concat(ms, "</b><small>").concat(esc(info), '</small></div><div class="pv"><b>').concat(Math.round(s.level), "</b> cm").concat(tt, "</div></div>");
+    return flussZeile(s, nr, esc(info), d, std, kompakt);
   };
   const balaton = all.find((g) => g.id === "442550" && g.wassertemp != null) || all.find((g) => g.gewaesser === "Balaton" && g.wassertemp != null);
   const siofok = huStationen().find((x) => /^Siófok$/.test(x.name) && x.wasser != null);
@@ -3985,7 +4025,7 @@ async function loadPegelHU() {
   const neu = all.filter((g) => g.aktuell_zeit).map((g) => g.aktuell_zeit).sort().at(-1);
   const datum = haupt.datum ? "".concat(dm(/* @__PURE__ */ new Date(haupt.datum + "T12:00:00")), ".") : "";
   const stand = neu ? ZW("Stand ".concat(hhmm(new Date(neu))).concat(UHR, " (Stundenwerte vizugy.hu), sonst 7 Uhr"), "Frissítve ".concat(hhmm(new Date(neu)), " (órás értékek: vizugy.hu), egyébként reggel 7 óra")) : TR("Wasserstand morgens 7 Uhr, {0} · Quelle: hydroinfo.hu (OVF)", datum);
-  $("pegel").innerHTML = wt + '<div class="grp"><div class="grp-h">'.concat(TR("Wichtigster Pegel für {0}", esc(ORT.name)), "</div>").concat(zeile(haupt), '<div class="odl-spark">').concat(spark2, "</div></div>") + '<div class="grp"><div class="grp-h">'.concat(TR("Weitere Pegel"), " <small>").concat(TR("nach Entfernung zu {0}", esc(ORT.name)), "</small></div>").concat(rest.map((g, i) => zeile(g, i + 1)).join(""), "</div>").concat(karteLink("pegel")) + '<div class="unit">'.concat(stand).concat(neu ? ZW(" · Quelle: OVF (hydroinfo.hu, vizugy.hu)", " · Forrás: OVF (hydroinfo.hu, vizugy.hu)") : "", " · ").concat(ZW("Pegel antippen für den Verlauf", "koppintson a vízmércére az idősorért"), "</div>");
+  $("pegel").innerHTML = wt + '<div class="grp"><div class="grp-h">'.concat(TR("Wichtigster Pegel für {0}", esc(ORT.name)), "</div>").concat(zeile(haupt), '<div class="odl-spark">').concat(spark2, "</div></div>") + '<div class="grp"><div class="grp-h">'.concat(TR("Weitere Pegel"), " <small>").concat(TR("nach Entfernung zu {0}", esc(ORT.name)), "</small></div>").concat(rest.map((g, i) => zeile(g, i + 1, true)).join(""), "</div>").concat(karteLink("pegel")).concat(pegelHinweis(byId[haupt.id])) + '<div class="unit">'.concat(stand).concat(neu ? ZW(" · Quelle: OVF (hydroinfo.hu, vizugy.hu)", " · Forrás: OVF (hydroinfo.hu, vizugy.hu)") : "", " · ").concat(ZW("Pegel antippen für den Verlauf", "koppintson a vízmércére az idősorért"), "</div>");
   karteNeu("pegel");
 }
 let LUFT = null;
@@ -4540,8 +4580,8 @@ function pegelEbene() {
   const st = (((_a = window.PEGEL_DATA) == null ? void 0 : _a.stations) || []).map((s) => ({ s, l: pLage(s) })).filter((x) => x.l).map((x) => ({ s: x.s, lat: x.l.lat, lon: x.l.lon, dist: km(ORT.lat, ORT.lon, x.l.lat, x.l.lon) })).sort((a, b) => a.dist - b.dist);
   for (const { s, lat, lon, dist } of st) {
     const tr = pTrend(s), sp = SPEICHER[s.id] && s.level != null ? SPEICHER[s.id].stand(s.level) : null;
-    const farbe = s.stage > 0 ? ["#e3c13b", "#e88a2e", "#d9473b", "#9c3fc9"][Math.min(4, s.stage) - 1] : sp ? "#3c7d8f" : tr && tr.d >= 5 ? "#c98a2b" : "#4f86c6";
-    const wert = sp ? "".concat(ZW("ca.", "kb."), " ").concat(Math.round(sp.p), " % ").concat(ZW("voll", "tele")) : s.level != null ? Math.round(s.level) + " cm" : f1(s.flow) + " m³/s";
+    const lage = flussLage(s), farbe = sp ? "#3c7d8f" : lage ? lage.farbe : "#6b7a94";
+    const wert = sp ? "".concat(ZW("ca.", "kb."), " ").concat(Math.round(sp.p), " % ").concat(ZW("voll", "tele")) : s.level != null ? (lage ? "<b>".concat(lage.wort, "</b>, ") : "") + Math.round(s.level) + " cm" : f1(s.flow) + " m³/s";
     karteMarke(
       s.id,
       lat,
@@ -4549,7 +4589,7 @@ function pegelEbene() {
       sp ? Math.round(sp.p) + " %" : s.level != null ? "".concat(Math.round(s.level)) : f1(s.flow),
       'style="background:'.concat(farbe, ';color:#fff"'),
       s.name,
-      "<b>".concat(esc(s.name), "</b>").concat(sp ? "" : " <small>".concat(esc(s.river), "</small>"), "<br>").concat(wert).concat(!sp && tr && Math.abs(tr.d) >= 2 ? " · ".concat(tr.d > 0 ? "▲" : "▼", " ").concat(Math.abs(Math.round(tr.d)), " cm") : "").concat(s.stage > 0 ? " · ".concat(s.hu ? TR("Alarmstufe") : "Meldestufe", " ").concat(s.stage) : "", "<br>").concat(Math.round(dist), ' km · <a href="#" data-zu="pegel" data-k="').concat(esc(s.id), '">').concat(ZW("Verlauf", "Idősor"), " ›</a>"),
+      "<b>".concat(esc(s.name), "</b>").concat(sp ? "" : " <small>".concat(esc(s.river), "</small>"), "<br>").concat(wert).concat(!sp && tr && Math.abs(tr.d) >= 2 ? " · ".concat(tr.d > 0 ? "▲" : "▼", " ").concat(Math.abs(Math.round(tr.d)), " cm") : "").concat((lage == null ? void 0 : lage.bis) ? "<br>" + lage.bis : "", "<br>").concat(Math.round(dist), ' km · <a href="#" data-zu="pegel" data-k="').concat(esc(s.id), '">').concat(ZW("Verlauf", "Idősor"), " ›</a>"),
       s.stage > 0 ? 900 : sp ? 500 : 0
     );
   }
@@ -4558,7 +4598,7 @@ function pegelEbene() {
     punkte: st.slice(0, 10),
     quelle: HU ? "OVF" : ZW("Hochwassernachrichtendienst Bayern", "bajor árvízjelző szolgálat"),
     sum: !st.length ? ZW("Gerade keine Pegelwerte.", "Jelenleg nincs vízállásadat.") : ms.length ? ZW("<b>Meldestufe</b> an ".concat(ms.map((x) => esc(x.s.name)).join(", "), "."), "<b>Készültség</b>: ".concat(ms.map((x) => esc(x.s.name)).join(", "), ".")) : ZW("<b>Kein Hochwasser</b> gemeldet.", "<b>Nincs árvízi készültség.</b>"),
-    teil: legende(ZW("Wasserstand in cm:", "Vízállás cm-ben:"), [["#4f86c6", TR("normal")], ["#c98a2b", ZW("steigt", "emelkedik")], ["#e88a2e", HU ? TR("Alarmstufe") : ZW("Meldestufe", "jelzőszint")]].concat(HU ? [] : [["#3c7d8f", ZW("See: % voll", "tó: % tele")]]))
+    teil: legende(ZW("Wasserstand in cm:", "Vízállás cm-ben:"), ["niedrig", "normal", "erhoeht", "hoch"].map((k) => [LAGEN[k][0], ZW(LAGEN[k][1], LAGEN[k][2])]).concat([["#d9473b", HU ? TR("Alarmstufe") : ZW("Meldestufe", "jelzőszint")]]).concat(HU ? [] : [["#3c7d8f", ZW("See: % voll", "tó: % tele")]]))
   };
 }
 function odlFarbe(s) {
