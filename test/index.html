@@ -221,6 +221,11 @@ h2 small{font:500 .72rem var(--f-body);letter-spacing:.04em;text-transform:none;
 .seg button{border:1px solid var(--line);background:none;border-radius:999px;padding:4px 11px;font-size:.76rem;font-weight:600;color:var(--mu);cursor:pointer}
 .seg button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
 #rb-tabs{flex-wrap:wrap}
+.rb-jahr{display:flex;align-items:center;gap:6px;margin:0 0 10px}
+.nfg .rb-jahr>*+*{margin-left:6px}.rb-jahr[hidden]{display:none}
+.rb-jahr button,.rb-jahr select{height:36px;border:1px solid var(--line);background:none;border-radius:999px;color:var(--fg);font:600 .85rem var(--f-body);cursor:pointer}
+.rb-jahr button{width:36px;padding:0;font-size:1.15rem;line-height:1}.rb-jahr button:disabled{opacity:.3;cursor:default}
+.rb-jahr select{-webkit-appearance:none;appearance:none;padding:0 14px;text-align:center;text-align-last:center}.rb-jahr select option{background:var(--panel-solid);color:var(--fg)}
 .rb-sum{margin:0 0 4px;font-size:.88rem;color:var(--mu)}.rb-sum b{color:var(--fg);font:700 1.05rem var(--f-disp);letter-spacing:.02em}
 .rb-rec{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:rgba(255,180,84,.1);border:1px solid rgba(255,180,84,.3);font-size:.85rem}
 .stripes{position:relative;height:26px;border-radius:6px;overflow:hidden;margin-top:14px}.stripes i{position:absolute;top:0;bottom:0}
@@ -483,7 +488,7 @@ body.cam-vo #card-cams{-webkit-backdrop-filter:none;backdrop-filter:none}
   <svg class="ridge" id="ridge" viewBox="0 0 1200 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
   <div class="hero-in">
     <div class="topbar">
-      <span class="brand"><span class="testbadge">Testseite · Stand 27.11. 21:00</span> <span id="brand-txt">Bayerischer Wald · Böhmerwald</span></span>
+      <span class="brand"><span class="testbadge">Testseite · Stand 02.01. 15:45</span> <span id="brand-txt">Bayerischer Wald · Böhmerwald</span></span>
       <span class="umsch"><span class="tg" id="region-tg" role="group" aria-label="Region"><button type="button" data-region="by" aria-pressed="true">Bayerwald</button><button type="button" data-region="at" aria-pressed="false">Tirol</button><button type="button" data-region="hu" aria-pressed="false">Magyarország</button></span>
         <span class="tg" id="lang-tg" role="group" aria-label="Sprache"><button type="button" data-lang="de" aria-pressed="true">DE</button><button type="button" data-lang="hu" aria-pressed="false">HU</button></span></span>
       <span class="stand"><span id="stand">lädt …</span>
@@ -583,6 +588,7 @@ body.cam-vo #card-cams{-webkit-backdrop-filter:none;backdrop-filter:none}
       <button type="button" role="tab" data-t="regen" aria-selected="false">Regen</button>
     </div>
     <div class="seg" id="rb-range"></div>
+    <div class="rb-jahr" id="rb-jahr" hidden><button type="button" data-s="1">‹</button><select></select><button type="button" data-s="-1">›</button></div>
     <div id="rb-body"><div class="load">Lade Archiv …</div></div>
   </section>
 </main>
@@ -858,7 +864,7 @@ const HU_TXT = {
   "Ambrosia": "parlagfű",
   "keine Sichtdaten": "nincs látótávolság-adat",
   "Regen, Chamb, Donau": "Regen, Chamb, Duna",
-  "Testseite · Stand 27.11. 21:00": "Tesztoldal · 23.11. 22:15",
+  "Testseite · Stand 02.01. 15:45": "Tesztoldal · 01.02. 15:45",
   "Granitböden wie im Bayerischen Wald liefern eher höhere natürliche Werte. Quelle: BfS-Messnetz (ODL), Werte über den eigenen Abholdienst.": "A Bajor-erdőhöz hasonló gránittalajokon a természetes értékek inkább magasabbak. Forrás: BfS ODL mérőhálózat, saját letöltő szolgáltatáson át.",
   "Gräser": "fűfélék",
   "Birke": "nyír",
@@ -3215,7 +3221,7 @@ function drawChart(el, o) {
   });
   svg.addEventListener("pointercancel", hide);
 }
-const RB = { tab: "wetter", range: { wetter: "30", regen: "tage" } };
+const RB = { tab: "wetter", range: { wetter: "30", regen: "tage" }, jahr: { wetter: "", regen: "" } };
 const RB_RANGES = {
   wetter: [["30", TR("30 Tage")], ["365", TR("1 Jahr")]],
   regen: [["tage", ZW("Tage", "Napok")], ["wochen", ZW("Wochen", "Hetek")], ["monate", ZW("Monate", "Hónapok")], ["jahr", ZW("Jahr", "Év")]]
@@ -3239,10 +3245,41 @@ function rbDays(T, n) {
   return out;
 }
 const dShort = (d) => "".concat(+d.slice(8), ".").concat(+d.slice(5, 7), ".");
+function rbJahre(T, tab) {
+  var _a, _b;
+  if (!T.jahre) {
+    const n = {};
+    for (const r of T.rows) {
+      const a = (_b = n[_a = r.datum.slice(0, 4)]) != null ? _b : n[_a] = { wetter: 0, regen: 0 };
+      if (r.tmit != null) a.wetter++;
+      if (r.regen != null) a.regen++;
+    }
+    const ys = Object.keys(n).sort().reverse();
+    T.jahre = { wetter: ys.filter((y2) => n[y2].wetter >= 200), regen: ys.filter((y2) => n[y2].regen >= 200) };
+  }
+  const y = dayKey(/* @__PURE__ */ new Date()).slice(0, 4);
+  return [["", tab === "regen" ? y : ZW("Letzte 12 Monate", "Elmúlt 12 hónap")], ...T.jahre[tab].filter((j) => tab !== "regen" || j !== y).map((j) => [j, j])];
+}
+function rbJahrWahl(T) {
+  const box = $("rb-jahr"), tab = RB.tab, an = !!T && RB.range[tab] === (tab === "regen" ? "jahr" : "365");
+  box.hidden = !an;
+  if (!an) return;
+  const js = rbJahre(T, tab);
+  if (!js.some((j) => j[0] === RB.jahr[tab])) RB.jahr[tab] = "";
+  const i = js.findIndex((j) => j[0] === RB.jahr[tab]), sel = box.querySelector("select"), [alt, neu] = box.querySelectorAll("button");
+  sel.innerHTML = js.map(([k, t]) => '<option value="'.concat(k, '">').concat(t, "</option>")).join("");
+  sel.value = RB.jahr[tab];
+  sel.setAttribute("aria-label", ZW("Jahr wählen", "Év kiválasztása"));
+  alt.setAttribute("aria-label", ZW("Früheres Jahr", "Korábbi év"));
+  neu.setAttribute("aria-label", ZW("Späteres Jahr", "Későbbi év"));
+  alt.disabled = i >= js.length - 1;
+  neu.disabled = i <= 0;
+}
 function renderRueckblick() {
   const box = $("rb-body"), T = TAGE();
   $("rb-range").innerHTML = RB_RANGES[RB.tab].map(([k, t]) => '<button type="button" aria-pressed="'.concat(RB.range[RB.tab] === k, '" data-r="').concat(k, '">').concat(t, "</button>")).join("");
   document.querySelectorAll("#rb-tabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.t === RB.tab));
+  rbJahrWahl(T);
   const st = STATION();
   let src = st ? ZW("Temperatur: DWD-Station ".concat(esc(st.name), " (").concat(Math.round(st.hoehe), " m, ").concat(nf(st.km, 0), " km vom Ort)"), "Hőmérséklet: DWD ".concat(esc(st.name), " állomás (").concat(Math.round(st.hoehe), " m, ").concat(nf(st.km, 0), " km-re)")) : "";
   if (st == null ? void 0 : st.regen) src += ZW(". Niederschlag: DWD-Station ".concat(esc(kurz(st.regen.name)), " (").concat(nf(st.regen.km, 0), " km)"), ". Csapadék: DWD ".concat(esc(kurz(st.regen.name)), " állomás (").concat(nf(st.regen.km, 0), " km)"));
@@ -3295,7 +3332,7 @@ function rbWetter(box, T, src) {
       }
     });
   } else {
-    const today = dayKey(/* @__PURE__ */ new Date()), mons = [];
+    const wj = RB.jahr.wetter, today = wj ? "".concat(wj, "-12-31") : dayKey(/* @__PURE__ */ new Date()), mons = [];
     for (let k = 11; k >= 0; k--) {
       const dt = new Date(Date.UTC(+today.slice(0, 4), +today.slice(5, 7) - 1 - k, 1)), y = dt.getUTCFullYear(), m = dt.getUTCMonth();
       const pre = "".concat(y, "-").concat(String(m + 1).padStart(2, "0")), rs = T.rows.filter((r2) => r2.datum.startsWith(pre) && r2.tmit != null);
@@ -3303,11 +3340,11 @@ function rbWetter(box, T, src) {
       mons.push({ y, m, mean, n: rs.length, norm: T.monT[m], anom: mean != null && T.monT[m] != null ? mean - T.monT[m] : null });
     }
     const ok = mons.filter((x) => x.anom != null), a = ok.length ? ok.reduce((s, x) => s + x.anom, 0) / ok.length : null;
-    box.innerHTML = ZW('<p class="rb-sum">Letzte 12 Monate: <b>'.concat(a == null ? "–" : sgn(a) + " °C", "</b> gegenüber dem Mittel ").concat(T.normLabel, '</p><div class="rbc" id="rbc1"></div>\n      <div class="legend"><span><i style="background:var(--warm)"></i>wärmer</span><span><i style="background:var(--cold)"></i>kälter als normal</span></div>'), '<p class="rb-sum">Elmúlt 12 hónap: <b>'.concat(a == null ? "–" : sgn(a) + " °C", "</b> a ").concat(T.normLabel, ' átlaghoz képest</p><div class="rbc" id="rbc1"></div>\n      <div class="legend"><span><i style="background:var(--warm)"></i>melegebb</span><span><i style="background:var(--cold)"></i>hidegebb a normálnál</span></div>')) + rbRekord(T) + streifen() + '<div class="note">'.concat(src, ".</div>");
+    box.innerHTML = ZW('<p class="rb-sum">'.concat(wj || "Letzte 12 Monate", ": <b>").concat(a == null ? "–" : sgn(a) + " °C", "</b> gegenüber dem Mittel ").concat(T.normLabel, '</p><div class="rbc" id="rbc1"></div>\n      <div class="legend"><span><i style="background:var(--warm)"></i>wärmer</span><span><i style="background:var(--cold)"></i>kälter als normal</span></div>'), '<p class="rb-sum">'.concat(wj || "Elmúlt 12 hónap", ": <b>").concat(a == null ? "–" : sgn(a) + " °C", "</b> a ").concat(T.normLabel, ' átlaghoz képest</p><div class="rbc" id="rbc1"></div>\n      <div class="legend"><span><i style="background:var(--warm)"></i>melegebb</span><span><i style="background:var(--cold)"></i>hidegebb a normálnál</span></div>')) + rbRekord(T) + streifen() + '<div class="note">'.concat(src, ".</div>");
     drawChart($("rbc1"), {
       n: 12,
       h: 190,
-      aria: "Monatsmittel der letzten 12 Monate als Abweichung vom Klimamittel",
+      aria: "Monatsmittel ".concat(wj || "der letzten 12 Monate", " als Abweichung vom Klimamittel"),
       xLabel: (i) => MONATE[mons[i].m],
       yFmt: (v) => sgn(v, 0) + "°",
       layers: [{ type: "bar", vals: mons.map((x) => x.anom), color: (v) => v >= 0 ? "#ffa36b" : "#6fb7ff", w: 0.62 }],
@@ -3405,28 +3442,33 @@ function rbRegen(box, T, src) {
   })();
   const dryTxt = dry >= 3 ? ZW(" · seit ".concat(dry, " Tagen weniger als 1 mm am Tag"), " · ".concat(dry, " napja kevesebb mint napi 1 mm")) : "";
   if (r === "jahr") {
-    const y = today.slice(0, 4), start = "".concat(y, "-01-01"), n = Math.round((Date.parse(today) - Date.parse(start)) / 864e5) + 1;
+    const wj = RB.jahr.regen, y = wj || today.slice(0, 4), ende = wj ? "".concat(y, "-12-31") : today, start = "".concat(y, "-01-01"), n = Math.round((Date.parse(ende) - Date.parse(start)) / 864e5) + 1;
+    const hatVj = rbJahre(T, "regen").some((j) => j[1] === String(+y - 1));
     const cur = [], prev = [], norm = [];
-    let c = 0, p = 0;
+    let c = 0, p = 0, fehlt = 0;
     for (let i = 0; i < 366; i++) {
       const d = addDays(start, i);
       if (d.slice(0, 4) !== y) break;
       const pv = rain(vj(d));
       p += pv != null ? pv : 0;
-      prev.push(p);
-      norm.push((_a = T.cumNorm[d.slice(5)]) != null ? _a : null);
+      prev.push(hatVj ? p : null);
+      norm.push((_a = T.cumNorm[d.slice(5) === "02-29" ? "02-28" : d.slice(5)]) != null ? _a : null);
       if (i < n) {
         const v = rain(d);
+        if (v == null) fehlt++;
         c += v != null ? v : 0;
         cur.push(c);
       } else cur.push(null);
     }
     const nn = norm[n - 1], pp = prev[n - 1];
-    box.innerHTML = ZW('<p class="rb-sum">'.concat(y, " bis heute: <b>").concat(nf(c, 0), " mm</b> · Vorjahr bis ").concat(dShort(today), ": ").concat(nf(pp, 0), " mm · normal ").concat(nf(nn, 0), " mm (").concat(nn ? Math.round(c / nn * 100) : "–", " %)").concat(dryTxt, '</p><div class="rbc" id="rbc1"></div>\n      <div class="legend"><span><i style="background:#6fb7ff"></i>').concat(y, '</span><span><i style="background:#a99cf0"></i>').concat(+y - 1, '</span><span><i style="background:rgba(238,243,251,.5)"></i>normal ').concat(T.normLabel, '</span></div><div class="note">Aufsummierter Niederschlag seit 1. Januar. ').concat(src, ".</div>"), '<p class="rb-sum">'.concat(y, " máig: <b>").concat(nf(c, 0), " mm</b> · előző év ").concat(dShort(today), "-ig: ").concat(nf(pp, 0), " mm · normál ").concat(nf(nn, 0), " mm (").concat(nn ? Math.round(c / nn * 100) : "–", " %)").concat(dryTxt, '</p><div class="rbc" id="rbc1"></div>\n      <div class="legend"><span><i style="background:#6fb7ff"></i>').concat(y, '</span><span><i style="background:#a99cf0"></i>').concat(+y - 1, '</span><span><i style="background:rgba(238,243,251,.5)"></i>normál ').concat(T.normLabel, '</span></div><div class="note">Összesített csapadék január 1. óta. ').concat(src, ".</div>"));
+    const vjTxt = !hatVj ? "" : wj ? ZW(" · Vorjahr: ".concat(nf(pp, 0), " mm"), " · előző év: ".concat(nf(pp, 0), " mm")) : ZW(" · Vorjahr bis ".concat(dShort(today), ": ").concat(nf(pp, 0), " mm"), " · előző év ".concat(dShort(today), "-ig: ").concat(nf(pp, 0), " mm"));
+    const vjLeg = hatVj ? '<span><i style="background:#a99cf0"></i>'.concat(+y - 1, "</span>") : "";
+    const luecke = wj && fehlt ? ZW(" An ".concat(fehlt, " Tag").concat(fehlt === 1 ? "" : "en", " fehlt der Messwert, die Summe ist dadurch eher zu niedrig."), " ".concat(fehlt, " napról hiányzik a mérés, ezért az összeg inkább alacsonyabb a valósnál.")) : "";
+    box.innerHTML = ZW('<p class="rb-sum">'.concat(y).concat(wj ? "" : " bis heute", ": <b>").concat(nf(c, 0), " mm</b>").concat(vjTxt, " · normal ").concat(nf(nn, 0), " mm (").concat(nn ? Math.round(c / nn * 100) : "–", " %)").concat(wj ? "" : dryTxt, '</p><div class="rbc" id="rbc1"></div>\n      <div class="legend"><span><i style="background:#6fb7ff"></i>').concat(y, "</span>").concat(vjLeg, '<span><i style="background:rgba(238,243,251,.5)"></i>normal ').concat(T.normLabel, '</span></div><div class="note">Aufsummierter Niederschlag seit 1. Januar.').concat(luecke, " ").concat(src, ".</div>"), '<p class="rb-sum">'.concat(y).concat(wj ? "" : " máig", ": <b>").concat(nf(c, 0), " mm</b>").concat(vjTxt, " · normál ").concat(nf(nn, 0), " mm (").concat(nn ? Math.round(c / nn * 100) : "–", " %)").concat(wj ? "" : dryTxt, '</p><div class="rbc" id="rbc1"></div>\n      <div class="legend"><span><i style="background:#6fb7ff"></i>').concat(y, "</span>").concat(vjLeg, '<span><i style="background:rgba(238,243,251,.5)"></i>normál ').concat(T.normLabel, '</span></div><div class="note">Összesített csapadék január 1. óta.').concat(luecke, " ").concat(src, ".</div>"));
     drawChart($("rbc1"), {
       n: cur.length,
       h: 200,
-      aria: "Aufsummierter Niederschlag dieses Jahr, im Vorjahr und normal",
+      aria: "Aufsummierter Niederschlag ".concat(y, ", im Vorjahr und normal"),
       yFmt: (v) => nf(v, 0),
       xLabel: (i) => {
         const d = addDays(start, i);
@@ -3435,7 +3477,7 @@ function rbRegen(box, T, src) {
       layers: [{ type: "line", vals: norm, color: "rgba(238,243,251,.5)", dash: "4 4", width: 1.5 }, { type: "line", vals: prev, color: "#a99cf0", width: 1.6 }, { type: "line", vals: cur, color: "#6fb7ff", width: 2.4 }],
       tip: (i) => {
         const d = addDays(start, i);
-        return "<b>".concat(ZW("bis", "eddig:"), " ").concat(dShort(d), "</b>").concat(cur[i] != null ? '<span class="tt" style="color:#6fb7ff">'.concat(nf(cur[i], 0), " mm</span>") : "", "<span>").concat(ZW("Vorjahr", "Előző év"), " ").concat(nf(prev[i], 0), " mm</span><span>").concat(TR("normal"), " ").concat(nf(norm[i], 0), " mm</span>");
+        return "<b>".concat(ZW("bis", "eddig:"), " ").concat(dShort(d), "</b>").concat(cur[i] != null ? '<span class="tt" style="color:#6fb7ff">'.concat(nf(cur[i], 0), " mm</span>") : "").concat(hatVj ? "<span>".concat(ZW("Vorjahr", "Előző év"), " ").concat(nf(prev[i], 0), " mm</span>") : "", "<span>").concat(TR("normal"), " ").concat(nf(norm[i], 0), " mm</span>");
       }
     });
     return;
@@ -3481,6 +3523,19 @@ function initRueckblick() {
     const b = e.target.closest("button[data-r]");
     if (b) {
       RB.range[RB.tab] = b.dataset.r;
+      renderRueckblick();
+    }
+  });
+  $("rb-jahr").addEventListener("change", (e) => {
+    RB.jahr[RB.tab] = e.target.value;
+    renderRueckblick();
+  });
+  $("rb-jahr").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-s]"), T = TAGE();
+    if (!b || !T) return;
+    const js = rbJahre(T, RB.tab), j = js[js.findIndex((x) => x[0] === RB.jahr[RB.tab]) + +b.dataset.s];
+    if (j) {
+      RB.jahr[RB.tab] = j[0];
       renderRueckblick();
     }
   });
