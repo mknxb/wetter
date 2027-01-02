@@ -99,11 +99,11 @@ Der Workflow „Daten abholen (Pegel, UV, Pollen, Polarlicht)“ läuft zweimal 
 | Merkmal | Einstellung |
 | --- | --- |
 | Datei | `.github/workflows/pegel.yml` |
-| Zeitplan | `7,37 * * * *` (UTC), also Minute 7 und 37 jeder Stunde; GitHub startet geplante Läufe oft einige Minuten später |
+| Zeitplan | Minute 7 und 37 jeder Stunde. GitHub führte den Zeitplan (`cron`) zuletzt nur alle 5 bis 8 Stunden aus. Deshalb wartet nach jedem Abruf der Auftrag `naechster` bis zum nächsten Takt und startet den folgenden Lauf selbst; der `cron` setzt die Kette nur wieder in Gang, falls sie abreißt |
 | Weitere Auslöser | manuell (`workflow_dispatch`), bei Änderungen unter `scripts/` oder am Workflow |
 | Umgebung | `ubuntu-latest`, Python 3.12, nur Standardbibliothek, Zeitlimit 5 min |
 | Rechte | `contents: write` (nur für das eigene Repository) |
-| Parallelität | `concurrency: pegel`, nie zwei Läufe gleichzeitig |
+| Parallelität | `concurrency: pegel` am Abruf, nie zwei Abrufe gleichzeitig; gibt es einen neueren Lauf, startet der ältere keinen weiteren |
 
 Ablauf eines Laufs:
 
@@ -254,6 +254,9 @@ Die Live-Seite entstand am 26.10.2026; seitdem kamen Radar, Strahlung, Pegel, 11
 
 | Datum | Seite | Änderung |
 | --- | --- | --- |
+| 02.01.2027 | Test | Straubing und Rain bei Straubing in der Ortsauswahl (Pegel Pfelling und Deggendorf, Pollen Donauniederungen, eigene Archivdaten für Rückblick und Strahlung), auch bei den Warnungen und in Wetter 3D. |
+| 02.01.2027 | Test | Wind oben: Liegt die messende Station mehr als 15 km weg (Blaibach: Großer Arber), steht dort die DWD-Vorhersage für den Ort, gekennzeichnet mit „DWD-Vorhersage“. Gilt für Bayern und Tirol. |
+| 02.01.2027 | Live + Test | Datenabruf startet sich nach jedem Lauf selbst wieder (alle 30 min), weil GitHub den Zeitplan nur alle 5 bis 8 Stunden ausführte. |
 | 02.01.2027 | Live | Von der Testseite übernommen: gemeinsame „Wetterkarte“ (Regen, Wind, Temperatur, Gewässer, Strahlung), Wind im Umkreis, Seen und Speicher als Balken, Flusspegel mit Einordnung. Dafür nötig und mit übernommen: antippbare ungarische Pegel mit Verlauf und Archiv. Nicht übernommen: 3D-Link und Radar-Entpacker für alte Browser. Service-Worker-Cache auf `bayerwald-v11`. |
 | 02.01.2027 | Test | Flusspegel mit Einordnung: Wort und Farbe (niedrig, unauffällig, erhöht, hoch, Meldestufe) statt nur cm, bei den wichtigsten Pegeln mit Balken vom tiefsten Stand im Archiv bis Meldestufe 1 (Ungarn: Alarmstufe I; ohne Stufe: höchster Stand im Archiv), dazu Tendenz und Abstand zur nächsten Stufe als Satz. Maßstab ist der Weg vom tiefsten Stand im Archiv (0 %) bis Meldestufe 1 (100 %): unter 10 % „niedrig“, bis 60 % „unauffällig“, bis 85 % „erhöht“, darüber „hoch“. Ohne Stufe zählt der höchste Stand im Archiv, höchstens „erhöht“ (ab 75 %), und Schwankungen unter 30 cm gelten als unauffällig. Unter 20 Archivtagen nur der Messwert. Langjährige Mittelwasserwerte liegen nicht vor. Karte nutzt dieselben Farben. Behoben: „Drachensee Speicherabfluss“ stand in m ü. NN statt cm. |
 | 02.01.2027 | Test | Eine gemeinsame „Wetterkarte“ ersetzt Radarkarte, Windkarte, Temperaturkarte, Gewässer- und Strahlungskarte sowie die kleinen Lagekarten in den Listen. Umschalter Regen, Wind, Temperatur, Gewässer, Strahlung (Tirol: nur die ersten drei); je Ebene ein Satz mit dem Wichtigsten, Legende und Vollbild. Letzte Auswahl wird im Gerät gemerkt (localStorage `wetter-karte`). Aus den Listen führt „Auf der Karte zeigen“ zur Messstelle, aus dem Kartenschild „Verlauf“ zurück zur Liste. Neue Ebene = Eintrag in `EBENEN` und Funktion in `EBENE`. Ungarn zeigt Strahlung jetzt auch auf der Karte. |

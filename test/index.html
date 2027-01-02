@@ -502,7 +502,7 @@ body.cam-vo #card-cams{-webkit-backdrop-filter:none;backdrop-filter:none}
   <svg class="ridge" id="ridge" viewBox="0 0 1200 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
   <div class="hero-in">
     <div class="topbar">
-      <span class="brand"><span class="testbadge">Testseite · Stand 02.01. 18:30</span> <span id="brand-txt">Bayerischer Wald · Böhmerwald</span></span>
+      <span class="brand"><span class="testbadge">Testseite · Stand 02.01. 19:15</span> <span id="brand-txt">Bayerischer Wald · Böhmerwald</span></span>
       <span class="umsch"><span class="tg" id="region-tg" role="group" aria-label="Region"><button type="button" data-region="by" aria-pressed="true">Bayerwald</button><button type="button" data-region="at" aria-pressed="false">Tirol</button><button type="button" data-region="hu" aria-pressed="false">Magyarország</button></span>
         <span class="tg" id="lang-tg" role="group" aria-label="Sprache"><button type="button" data-lang="de" aria-pressed="true">DE</button><button type="button" data-lang="hu" aria-pressed="false">HU</button></span></span>
       <span class="stand"><span id="stand">lädt …</span>
@@ -883,7 +883,7 @@ const HU_TXT = {
   "Ambrosia": "parlagfű",
   "keine Sichtdaten": "nincs látótávolság-adat",
   "Regen, Chamb, Donau": "Regen, Chamb, Duna",
-  "Testseite · Stand 02.01. 18:30": "Tesztoldal · 01.02. 18:30",
+  "Testseite · Stand 02.01. 19:15": "Tesztoldal · 01.02. 19:15",
   "Wind im Umkreis": "Szél a környéken",
   "Wetterkarte": "Időjárási térkép",
   "⤢ Vollbild": "⤢ Teljes képernyő",
@@ -971,7 +971,9 @@ const ORTE_BY = {
   arber: { name: "Großer Arber", lat: 49.1125, lon: 13.135 },
   zwiesel: { name: "Zwiesel", lat: 49.0236, lon: 13.2312 },
   regen: { name: "Regen", lat: 48.97, lon: 13.127 },
-  deggendorf: { name: "Deggendorf", lat: 48.8353, lon: 12.9644 }
+  deggendorf: { name: "Deggendorf", lat: 48.8353, lon: 12.9644 },
+  straubing: { name: "Straubing", lat: 48.8817, lon: 12.5697 },
+  rain: { name: "Rain bei Straubing", lat: 48.9, lon: 12.47 }
 };
 const ORTE_HU = {
   budapest: { name: "Budapest", lat: 47.4979, lon: 19.0402, h: 110, megye: ["Budapest", "Pest", "Central Hungary", "Közép-Magyarország"] },
@@ -1000,7 +1002,7 @@ const REGION = regionVonOrt();
 const HU = REGION === "hu", AT = REGION === "at";
 const ORTE = HU ? ORTE_HU : AT ? ORTE_AT : ORTE_BY;
 const START_ORT = START_JE[REGION];
-const WARNPUNKTE = ["blaibach", "cham", "walderbach", "zwiesel", "regen", "arber", "deggendorf"];
+const WARNPUNKTE = ["blaibach", "cham", "walderbach", "zwiesel", "regen", "arber", "deggendorf", "straubing", "rain"];
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s != null ? s : "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const nf1 = new Intl.NumberFormat(LOC, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -1236,6 +1238,16 @@ function cloudLocal(cur, recs, now, wxSources) {
   if (f) return { cc: f.cloud_cover, txt: ZW("Bewölkung: DWD-Vorhersage für ".concat(ORT.name).concat(w.cloud_cover != null && st ? " (Station ".concat(kurz(st.station_name), ", ").concat(Math.round(km2), " km: ").concat(Math.round(w.cloud_cover), " %)") : ""), "Felhőzet: DWD-előrejelzés ehhez: ".concat(ORT.name).concat(w.cloud_cover != null && st ? " (".concat(kurz(st.station_name), " állomás, ").concat(Math.round(km2), " km: ").concat(Math.round(w.cloud_cover), " %)") : "")) };
   return { cc: w.cloud_cover, txt: st && km2 > 15 ? ZW("Bewölkung von Station ".concat(kurz(st.station_name), ", ").concat(Math.round(km2), " km"), "Felhőzet a(z) ".concat(kurz(st.station_name), " állomásról, ").concat(Math.round(km2), " km")) : null };
 }
+function windLocal(cur, recs, now, wxSources) {
+  var _a, _b, _c;
+  if (HU) return null;
+  const w = cur.weather, id = (_b = (_a = w.fallback_source_ids) == null ? void 0 : _a.wind_speed_10) != null ? _b : w.source_id;
+  const st = (_c = cur.sources) == null ? void 0 : _c.find((s) => s.id === id), km2 = (st == null ? void 0 : st.distance) != null ? st.distance / 1e3 : null;
+  if (w.wind_speed_10 != null && km2 != null && km2 <= 15) return null;
+  const fc = new Set((wxSources || []).filter((s) => s.observation_type === "forecast").map((s) => s.id));
+  const f = recs.filter((r) => fc.has(r.source_id) && r.wind_speed != null && Math.abs(Date.parse(r.timestamp) - now) <= 90 * 6e4).sort((a, b) => Math.abs(Date.parse(a.timestamp) - now) - Math.abs(Date.parse(b.timestamp) - now))[0];
+  return f ? { wind_speed_10: f.wind_speed, wind_direction_10: f.wind_direction, wind_gust_speed_10: f.wind_gust_speed } : null;
+}
 function iconFor(icon2, cc, night) {
   if (!/^(clear|partly-cloudy|cloudy)/.test(icon2 || "") || cc == null) return icon2;
   if (cc < 30) return night ? "clear-night" : "clear-day";
@@ -1246,7 +1258,7 @@ function renderCurrent(cur, recs, now, wxSources) {
   var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l;
   const src0 = ((_a = cur.sources) == null ? void 0 : _a.find((s) => s.id === cur.weather.source_id)) || ((_b = cur.sources) == null ? void 0 : _b[0]);
   const cl = cloudLocal(cur, recs, now, wxSources), sun0 = sunTimes(now, ORT.lat, ORT.lon);
-  const w = { ...cur.weather, cloud_cover: cl.cc, icon: iconFor(cur.weather.icon, cl.cc, now < sun0.rise || now > sun0.set) };
+  const wl = windLocal(cur, recs, now, wxSources), w = { ...cur.weather, ...wl, cloud_cover: cl.cc, icon: iconFor(cur.weather.icon, cl.cc, now < sun0.rise || now > sun0.set) };
   cur = { ...cur, weather: w };
   const src = src0;
   CUR = w;
@@ -1272,7 +1284,7 @@ function renderCurrent(cur, recs, now, wxSources) {
   const wdir = (_h = (_g = (_f = w.wind_direction_10) != null ? _f : w.wind_direction_30) != null ? _g : w.wind_direction_60) != null ? _h : w.wind_direction;
   const gust = (_k = (_j = (_i = w.wind_gust_speed_10) != null ? _i : w.wind_gust_speed_30) != null ? _j : w.wind_gust_speed_60) != null ? _k : w.wind_gust_speed;
   const arrow = wdir == null ? "" : '<svg class="arrow" viewBox="0 0 24 24" style="transform:rotate('.concat(wdir + 180, 'deg)"><path d="M12 3l5 9h-3.5v9h-3v-9H7z" fill="currentColor"/></svg>');
-  $("cur").innerHTML = '\n    <div class="now">\n      <div class="temp">'.concat(f1(w.temperature), '<sup>°C</sup></div>\n      <div class="cond"><span class="ico">').concat(icon(w.icon), "</span><b>").concat(esc(condText(w)), "</b>").concat(trend, '<span id="klima-chip"></span></div>\n    </div>\n    <div class="stats">\n      <div class="stat" data-wind role="button" tabindex="0" title="').concat(TR("Wind im Umkreis"), '"><small>').concat(TR("Wind"), " ›</small><b>").concat(arrow).concat(f0(wind), " <span>km/h ").concat(dir(wdir), "</span></b><em>").concat(TR("Böen"), " ").concat(f0(gust), ' km/h</em></div>\n      <div class="stat"><small>').concat(TR("Regen heute"), "</small><b>").concat((RAIN == null ? void 0 : RAIN.ok) ? nf(RAIN.today) : "–", " <span>mm</span></b><em>").concat((RAIN == null ? void 0 : RAIN.ok) ? "".concat(TR("letzte Stunde"), " ").concat(nf((_l = RAIN.hour) != null ? _l : 0), " mm") : TR("keine Messung"), '</em></div>\n      <div class="stat"><small>').concat(TR("Feuchte"), "</small><b>").concat(f0(w.relative_humidity), ' <span>%</span></b></div>\n      <div class="stat"><small>').concat(TR("Luftdruck"), "</small><b>").concat(f0(w.pressure_msl), " <span>hPa</span></b>").concat(pressTrend(w, recs, now), '</div>\n      <div class="stat"><small>').concat(TR("Sonne"), "</small><b>").concat(hhmm(sun.rise), "<span>–</span>").concat(hhmm(sun.set), '</b></div>\n      <div class="stat"><small>').concat(TR("Mond"), "</small><b>").concat(moonIcon(MOON.phase)).concat(Math.round(MOON.fraction * 100), " <span>%</span></b><em>").concat(TR(MOON.name), "</em><em>↑ ").concat(MOON.rise ? hhmm(MOON.rise) : "–", " · ↓ ").concat(MOON.set ? hhmm(MOON.set) : "–", "</em></div>\n    </div>");
+  $("cur").innerHTML = '\n    <div class="now">\n      <div class="temp">'.concat(f1(w.temperature), '<sup>°C</sup></div>\n      <div class="cond"><span class="ico">').concat(icon(w.icon), "</span><b>").concat(esc(condText(w)), "</b>").concat(trend, '<span id="klima-chip"></span></div>\n    </div>\n    <div class="stats">\n      <div class="stat" data-wind role="button" tabindex="0" title="').concat(TR("Wind im Umkreis"), '"><small>').concat(TR("Wind"), " ›</small><b>").concat(arrow).concat(f0(wind), " <span>km/h ").concat(dir(wdir), "</span></b><em>").concat(TR("Böen"), " ").concat(f0(gust), " km/h</em>").concat(wl ? "<em>".concat(ZW("DWD-Vorhersage", "DWD-előrejelzés"), "</em>") : "", '</div>\n      <div class="stat"><small>').concat(TR("Regen heute"), "</small><b>").concat((RAIN == null ? void 0 : RAIN.ok) ? nf(RAIN.today) : "–", " <span>mm</span></b><em>").concat((RAIN == null ? void 0 : RAIN.ok) ? "".concat(TR("letzte Stunde"), " ").concat(nf((_l = RAIN.hour) != null ? _l : 0), " mm") : TR("keine Messung"), '</em></div>\n      <div class="stat"><small>').concat(TR("Feuchte"), "</small><b>").concat(f0(w.relative_humidity), ' <span>%</span></b></div>\n      <div class="stat"><small>').concat(TR("Luftdruck"), "</small><b>").concat(f0(w.pressure_msl), " <span>hPa</span></b>").concat(pressTrend(w, recs, now), '</div>\n      <div class="stat"><small>').concat(TR("Sonne"), "</small><b>").concat(hhmm(sun.rise), "<span>–</span>").concat(hhmm(sun.set), '</b></div>\n      <div class="stat"><small>').concat(TR("Mond"), "</small><b>").concat(moonIcon(MOON.phase)).concat(Math.round(MOON.fraction * 100), " <span>%</span></b><em>").concat(TR(MOON.name), "</em><em>↑ ").concat(MOON.rise ? hhmm(MOON.rise) : "–", " · ↓ ").concat(MOON.set ? hhmm(MOON.set) : "–", "</em></div>\n    </div>");
 }
 function smooth(p) {
   if (p.length < 3) return "M" + p.map((q) => q.join(",")).join("L");
@@ -2663,7 +2675,9 @@ const ORT_CFG = {
   arber: { pegel: ["15221009", "15228008"], uv: "Großer Arber", pollen: /Bay\. ?Wald/ },
   zwiesel: { pegel: ["15214003", "15210206"], uv: "Regensburg", pollen: /Bay\. ?Wald/ },
   regen: { pegel: ["15212700", "15212008"], uv: "Regensburg", pollen: /Bay\. ?Wald/ },
-  deggendorf: { pegel: ["10081004", "10078000"], uv: "Regensburg", pollen: /Donauniederung/ }
+  deggendorf: { pegel: ["10081004", "10078000"], uv: "Regensburg", pollen: /Donauniederung/ },
+  straubing: { pegel: ["10078000", "10081004"], uv: "Regensburg", pollen: /Donauniederung/ },
+  rain: { pegel: ["10078000", "10081004"], uv: "Regensburg", pollen: /Donauniederung/ }
 };
 function ortKey() {
   if (ORTE[ORT.key]) return ORT.key;
