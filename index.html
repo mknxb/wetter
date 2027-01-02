@@ -178,6 +178,10 @@ h2 small{font:500 .72rem var(--f-body);letter-spacing:.04em;text-transform:none;
 .seg button{border:1px solid var(--line);background:none;border-radius:999px;padding:4px 11px;font-size:.76rem;font-weight:600;color:var(--mu);cursor:pointer}
 .seg button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
 #rb-tabs{flex-wrap:wrap}
+.rb-jahr{display:flex;align-items:center;gap:6px;margin:0 0 10px}.rb-jahr[hidden]{display:none}
+.rb-jahr button,.rb-jahr select{height:36px;border:1px solid var(--line);background:none;border-radius:999px;color:var(--fg);font:600 .85rem var(--f-body);cursor:pointer}
+.rb-jahr button{width:36px;padding:0;font-size:1.15rem;line-height:1}.rb-jahr button:disabled{opacity:.3;cursor:default}
+.rb-jahr select{-webkit-appearance:none;appearance:none;padding:0 14px;text-align:center;text-align-last:center}.rb-jahr select option{background:var(--panel-solid);color:var(--fg)}
 .rb-sum{margin:0 0 4px;font-size:.88rem;color:var(--mu)}.rb-sum b{color:var(--fg);font:700 1.05rem var(--f-disp);letter-spacing:.02em}
 .rb-rec{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:rgba(255,180,84,.1);border:1px solid rgba(255,180,84,.3);font-size:.85rem}
 .stripes{position:relative;height:26px;border-radius:6px;overflow:hidden;margin-top:14px}.stripes i{position:absolute;top:0;bottom:0}
@@ -522,6 +526,7 @@ body.cam-vo #card-cams{-webkit-backdrop-filter:none;backdrop-filter:none}
       <button type="button" role="tab" data-t="regen" aria-selected="false">Regen</button>
     </div>
     <div class="seg" id="rb-range"></div>
+    <div class="rb-jahr" id="rb-jahr" hidden><button type="button" data-s="1">‹</button><select></select><button type="button" data-s="-1">›</button></div>
     <div id="rb-body"><div class="load">Lade Archiv …</div></div>
   </section>
 </main>
@@ -2517,7 +2522,7 @@ function drawChart(el, o) {
 }
 
 /* ---------- Rückblick ---------- */
-const RB = {tab: "wetter", range: {wetter: "30", regen: "tage"}};
+const RB = {tab: "wetter", range: {wetter: "30", regen: "tage"}, jahr: {wetter: "", regen: ""}};   // jahr "" = letzte 12 Monate bzw. laufendes Jahr
 const RB_RANGES = {
   wetter: [["30", TR("30 Tage")], ["365", TR("1 Jahr")]],
   regen: [["tage", ZW("Tage", "Napok")], ["wochen", ZW("Wochen", "Hetek")], ["monate", ZW("Monate", "Hónapok")], ["jahr", ZW("Jahr", "Év")]]
@@ -2537,10 +2542,33 @@ function rbDays(T, n) {   // die letzten n Tage bis gestern (Archiv) + heute aus
   return out;
 }
 const dShort = d => `${+d.slice(8)}.${+d.slice(5, 7)}.`;
+// Auswählbare Jahre, neuestes zuerst; nur Jahre mit genug Messwerten für die jeweilige Ansicht
+function rbJahre(T, tab) {
+  if (!T.jahre) {
+    const n = {};
+    for (const r of T.rows) { const a = n[r.datum.slice(0, 4)] ??= {wetter: 0, regen: 0}; if (r.tmit != null) a.wetter++; if (r.regen != null) a.regen++; }
+    const ys = Object.keys(n).sort().reverse();
+    T.jahre = {wetter: ys.filter(y => n[y].wetter >= 200), regen: ys.filter(y => n[y].regen >= 200)};
+  }
+  const y = dayKey(new Date()).slice(0, 4);
+  return [["", tab === "regen" ? y : ZW("Letzte 12 Monate", "Elmúlt 12 hónap")], ...T.jahre[tab].filter(j => tab !== "regen" || j !== y).map(j => [j, j])];
+}
+function rbJahrWahl(T) {
+  const box = $("rb-jahr"), tab = RB.tab, an = !!T && RB.range[tab] === (tab === "regen" ? "jahr" : "365");
+  box.hidden = !an; if (!an) return;
+  const js = rbJahre(T, tab);
+  if (!js.some(j => j[0] === RB.jahr[tab])) RB.jahr[tab] = "";   // Ort gewechselt, Jahr dort nicht vorhanden
+  const i = js.findIndex(j => j[0] === RB.jahr[tab]), sel = box.querySelector("select"), [alt, neu] = box.querySelectorAll("button");
+  sel.innerHTML = js.map(([k, t]) => `<option value="${k}">${t}</option>`).join(""); sel.value = RB.jahr[tab];
+  sel.setAttribute("aria-label", ZW("Jahr wählen", "Év kiválasztása"));
+  alt.setAttribute("aria-label", ZW("Früheres Jahr", "Korábbi év")); neu.setAttribute("aria-label", ZW("Späteres Jahr", "Későbbi év"));
+  alt.disabled = i >= js.length - 1; neu.disabled = i <= 0;
+}
 function renderRueckblick() {
   const box = $("rb-body"), T = TAGE();
   $("rb-range").innerHTML = RB_RANGES[RB.tab].map(([k, t]) => `<button type="button" aria-pressed="${RB.range[RB.tab] === k}" data-r="${k}">${t}</button>`).join("");
   document.querySelectorAll("#rb-tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.t === RB.tab));
+  rbJahrWahl(T);
   const st = STATION();
   let src = st ? ZW(`Temperatur: DWD-Station ${esc(st.name)} (${Math.round(st.hoehe)} m, ${nf(st.km, 0)} km vom Ort)`, `Hőmérséklet: DWD ${esc(st.name)} állomás (${Math.round(st.hoehe)} m, ${nf(st.km, 0)} km-re)`) : "";
   if (st?.regen) src += ZW(`. Niederschlag: DWD-Station ${esc(kurz(st.regen.name))} (${nf(st.regen.km, 0)} km)`, `. Csapadék: DWD ${esc(kurz(st.regen.name))} állomás (${nf(st.regen.km, 0)} km)`);
@@ -2568,8 +2596,8 @@ function rbWetter(box, T, src) {
                {type: "range", lo: days.map(d => d.tmin ?? null), hi: days.map(d => d.tmax ?? null), color: (a, b) => tcol((a + b) / 2)}],
       tip: i => { const d = days[i], n = nm[i]; return `<b>${wd(new Date(d.datum + "T12:00:00Z"))} ${dShort(d.datum)}${d.heute ? ZW(" (bis jetzt)", " (eddig)") : ""}</b><span class="tt" style="color:${tcol(d.tmax)}">${nf(d.tmin)}° / ${nf(d.tmax)}°</span><span>${TR("normal")} ${nf(n.tmin)}° / ${nf(n.tmax)}°</span>${d.regen != null ? `<span>${nf(d.regen)} ${TR("mm Regen")}</span>` : ""}`; }});
   } else {
-    // 12 Monate: Abweichung des Monatsmittels vom Klimamittel
-    const today = dayKey(new Date()), mons = [];
+    // 12 Monate (die letzten oder Januar bis Dezember des gewählten Jahres): Abweichung des Monatsmittels vom Klimamittel
+    const wj = RB.jahr.wetter, today = wj ? `${wj}-12-31` : dayKey(new Date()), mons = [];
     for (let k = 11; k >= 0; k--) {
       const dt = new Date(Date.UTC(+today.slice(0, 4), +today.slice(5, 7) - 1 - k, 1)), y = dt.getUTCFullYear(), m = dt.getUTCMonth();
       const pre = `${y}-${String(m + 1).padStart(2, "0")}`, rs = T.rows.filter(r => r.datum.startsWith(pre) && r.tmit != null);
@@ -2577,10 +2605,10 @@ function rbWetter(box, T, src) {
       mons.push({y, m, mean, n: rs.length, norm: T.monT[m], anom: mean != null && T.monT[m] != null ? mean - T.monT[m] : null});
     }
     const ok = mons.filter(x => x.anom != null), a = ok.length ? ok.reduce((s, x) => s + x.anom, 0) / ok.length : null;
-    box.innerHTML = ZW(`<p class="rb-sum">Letzte 12 Monate: <b>${a == null ? "–" : sgn(a) + " °C"}</b> gegenüber dem Mittel ${T.normLabel}</p><div class="rbc" id="rbc1"></div>
-      <div class="legend"><span><i style="background:var(--warm)"></i>wärmer</span><span><i style="background:var(--cold)"></i>kälter als normal</span></div>`, `<p class="rb-sum">Elmúlt 12 hónap: <b>${a == null ? "–" : sgn(a) + " °C"}</b> a ${T.normLabel} átlaghoz képest</p><div class="rbc" id="rbc1"></div>
+    box.innerHTML = ZW(`<p class="rb-sum">${wj || "Letzte 12 Monate"}: <b>${a == null ? "–" : sgn(a) + " °C"}</b> gegenüber dem Mittel ${T.normLabel}</p><div class="rbc" id="rbc1"></div>
+      <div class="legend"><span><i style="background:var(--warm)"></i>wärmer</span><span><i style="background:var(--cold)"></i>kälter als normal</span></div>`, `<p class="rb-sum">${wj || "Elmúlt 12 hónap"}: <b>${a == null ? "–" : sgn(a) + " °C"}</b> a ${T.normLabel} átlaghoz képest</p><div class="rbc" id="rbc1"></div>
       <div class="legend"><span><i style="background:var(--warm)"></i>melegebb</span><span><i style="background:var(--cold)"></i>hidegebb a normálnál</span></div>`) + rbRekord(T) + streifen() + `<div class="note">${src}.</div>`;
-    drawChart($("rbc1"), {n: 12, h: 190, aria: "Monatsmittel der letzten 12 Monate als Abweichung vom Klimamittel", xLabel: i => MONATE[mons[i].m], yFmt: v => sgn(v, 0) + "°",
+    drawChart($("rbc1"), {n: 12, h: 190, aria: `Monatsmittel ${wj || "der letzten 12 Monate"} als Abweichung vom Klimamittel`, xLabel: i => MONATE[mons[i].m], yFmt: v => sgn(v, 0) + "°",
       layers: [{type: "bar", vals: mons.map(x => x.anom), color: v => v >= 0 ? "#ffa36b" : "#6fb7ff", w: .62}],
       tip: i => { const x = mons[i]; return `<b>${MONATE[x.m]} ${x.y}</b><span class="tt" style="color:${x.anom >= 0 ? "var(--warm)" : "var(--cold)"}">${x.anom == null ? "–" : sgn(x.anom) + " °C"}</span><span>${TR("Mittel")} ${nf(x.mean)} °C, ${TR("normal")} ${nf(x.norm)} °C</span>${x.n < 28 ? `<span>${x.n} ${ZW("Tage", "nap")}</span>` : ""}`; }});
   }
@@ -2634,22 +2662,26 @@ function rbRegen(box, T, src) {
   const dry = (() => { let n = 0; for (let d = today; n < 400; d = addDays(d, -1)) { const v = rain(d); if (v == null || v >= 1) break; n++; } return n; })();
   const dryTxt = dry >= 3 ? ZW(` · seit ${dry} Tagen weniger als 1 mm am Tag`, ` · ${dry} napja kevesebb mint napi 1 mm`) : "";
   if (r === "jahr") {
-    const y = today.slice(0, 4), start = `${y}-01-01`, n = Math.round((Date.parse(today) - Date.parse(start)) / 864e5) + 1;
-    const cur = [], prev = [], norm = []; let c = 0, p = 0;
+    const wj = RB.jahr.regen, y = wj || today.slice(0, 4), ende = wj ? `${y}-12-31` : today, start = `${y}-01-01`, n = Math.round((Date.parse(ende) - Date.parse(start)) / 864e5) + 1;
+    const hatVj = rbJahre(T, "regen").some(j => j[1] === String(+y - 1));
+    const cur = [], prev = [], norm = []; let c = 0, p = 0, fehlt = 0;
     for (let i = 0; i < 366; i++) {
       const d = addDays(start, i); if (d.slice(0, 4) !== y) break;
-      const pv = rain(vj(d)); p += pv ?? 0; prev.push(p);
-      norm.push(T.cumNorm[d.slice(5)] ?? null);
-      if (i < n) { const v = rain(d); c += v ?? 0; cur.push(c); } else cur.push(null);
+      const pv = rain(vj(d)); p += pv ?? 0; prev.push(hatVj ? p : null);
+      norm.push(T.cumNorm[d.slice(5) === "02-29" ? "02-28" : d.slice(5)] ?? null);   // 29.2. ist nur in Schaltjahren summiert
+      if (i < n) { const v = rain(d); if (v == null) fehlt++; c += v ?? 0; cur.push(c); } else cur.push(null);
     }
     const nn = norm[n - 1], pp = prev[n - 1];
-    box.innerHTML = ZW(`<p class="rb-sum">${y} bis heute: <b>${nf(c, 0)} mm</b> · Vorjahr bis ${dShort(today)}: ${nf(pp, 0)} mm · normal ${nf(nn, 0)} mm (${nn ? Math.round(c / nn * 100) : "–"} %)${dryTxt}</p><div class="rbc" id="rbc1"></div>
-      <div class="legend"><span><i style="background:#6fb7ff"></i>${y}</span><span><i style="background:#a99cf0"></i>${+y - 1}</span><span><i style="background:rgba(238,243,251,.5)"></i>normal ${T.normLabel}</span></div><div class="note">Aufsummierter Niederschlag seit 1. Januar. ${src}.</div>`, `<p class="rb-sum">${y} máig: <b>${nf(c, 0)} mm</b> · előző év ${dShort(today)}-ig: ${nf(pp, 0)} mm · normál ${nf(nn, 0)} mm (${nn ? Math.round(c / nn * 100) : "–"} %)${dryTxt}</p><div class="rbc" id="rbc1"></div>
-      <div class="legend"><span><i style="background:#6fb7ff"></i>${y}</span><span><i style="background:#a99cf0"></i>${+y - 1}</span><span><i style="background:rgba(238,243,251,.5)"></i>normál ${T.normLabel}</span></div><div class="note">Összesített csapadék január 1. óta. ${src}.</div>`);
-    drawChart($("rbc1"), {n: cur.length, h: 200, aria: "Aufsummierter Niederschlag dieses Jahr, im Vorjahr und normal", yFmt: v => nf(v, 0),
+    const vjTxt = !hatVj ? "" : wj ? ZW(` · Vorjahr: ${nf(pp, 0)} mm`, ` · előző év: ${nf(pp, 0)} mm`) : ZW(` · Vorjahr bis ${dShort(today)}: ${nf(pp, 0)} mm`, ` · előző év ${dShort(today)}-ig: ${nf(pp, 0)} mm`);
+    const vjLeg = hatVj ? `<span><i style="background:#a99cf0"></i>${+y - 1}</span>` : "";
+    const luecke = wj && fehlt ? ZW(` An ${fehlt} Tag${fehlt === 1 ? "" : "en"} fehlt der Messwert, die Summe ist dadurch eher zu niedrig.`, ` ${fehlt} napról hiányzik a mérés, ezért az összeg inkább alacsonyabb a valósnál.`) : "";
+    box.innerHTML = ZW(`<p class="rb-sum">${y}${wj ? "" : " bis heute"}: <b>${nf(c, 0)} mm</b>${vjTxt} · normal ${nf(nn, 0)} mm (${nn ? Math.round(c / nn * 100) : "–"} %)${wj ? "" : dryTxt}</p><div class="rbc" id="rbc1"></div>
+      <div class="legend"><span><i style="background:#6fb7ff"></i>${y}</span>${vjLeg}<span><i style="background:rgba(238,243,251,.5)"></i>normal ${T.normLabel}</span></div><div class="note">Aufsummierter Niederschlag seit 1. Januar.${luecke} ${src}.</div>`, `<p class="rb-sum">${y}${wj ? "" : " máig"}: <b>${nf(c, 0)} mm</b>${vjTxt} · normál ${nf(nn, 0)} mm (${nn ? Math.round(c / nn * 100) : "–"} %)${wj ? "" : dryTxt}</p><div class="rbc" id="rbc1"></div>
+      <div class="legend"><span><i style="background:#6fb7ff"></i>${y}</span>${vjLeg}<span><i style="background:rgba(238,243,251,.5)"></i>normál ${T.normLabel}</span></div><div class="note">Összesített csapadék január 1. óta.${luecke} ${src}.</div>`);
+    drawChart($("rbc1"), {n: cur.length, h: 200, aria: `Aufsummierter Niederschlag ${y}, im Vorjahr und normal`, yFmt: v => nf(v, 0),
       xLabel: i => { const d = addDays(start, i); return d.slice(8) === "01" && (+d.slice(5, 7) - 1) % 2 === 0 ? MONATE[+d.slice(5, 7) - 1] : null; },
       layers: [{type: "line", vals: norm, color: "rgba(238,243,251,.5)", dash: "4 4", width: 1.5}, {type: "line", vals: prev, color: "#a99cf0", width: 1.6}, {type: "line", vals: cur, color: "#6fb7ff", width: 2.4}],
-      tip: i => { const d = addDays(start, i); return `<b>${ZW("bis", "eddig:")} ${dShort(d)}</b>${cur[i] != null ? `<span class="tt" style="color:#6fb7ff">${nf(cur[i], 0)} mm</span>` : ""}<span>${ZW("Vorjahr", "Előző év")} ${nf(prev[i], 0)} mm</span><span>${TR("normal")} ${nf(norm[i], 0)} mm</span>`; }});
+      tip: i => { const d = addDays(start, i); return `<b>${ZW("bis", "eddig:")} ${dShort(d)}</b>${cur[i] != null ? `<span class="tt" style="color:#6fb7ff">${nf(cur[i], 0)} mm</span>` : ""}${hatVj ? `<span>${ZW("Vorjahr", "Előző év")} ${nf(prev[i], 0)} mm</span>` : ""}<span>${TR("normal")} ${nf(norm[i], 0)} mm</span>`; }});
     return;
   }
   const sv = bins.reduce((a, b) => a + (b.v ?? 0), 0), sp = bins.reduce((a, b) => a + (b.p ?? 0), 0), sn = bins.some(b => b.n != null) ? bins.reduce((a, b) => a + (b.n ?? 0), 0) : null;
@@ -2666,6 +2698,12 @@ function initRueckblick() {
   initODLV(); initPGV();
   $("rb-tabs").addEventListener("click", e => { const b = e.target.closest("button[data-t]"); if (b) { RB.tab = b.dataset.t; renderRueckblick(); } });
   $("rb-range").addEventListener("click", e => { const b = e.target.closest("button[data-r]"); if (b) { RB.range[RB.tab] = b.dataset.r; renderRueckblick(); } });
+  $("rb-jahr").addEventListener("change", e => { RB.jahr[RB.tab] = e.target.value; renderRueckblick(); });
+  $("rb-jahr").addEventListener("click", e => {
+    const b = e.target.closest("button[data-s]"), T = TAGE(); if (!b || !T) return;
+    const js = rbJahre(T, RB.tab), j = js[js.findIndex(x => x[0] === RB.jahr[RB.tab]) + +b.dataset.s];
+    if (j) { RB.jahr[RB.tab] = j[0]; renderRueckblick(); }
+  });
 }
 
 let SIGS = [], SIG_OPEN = null, SIG_ALL = false;
