@@ -254,6 +254,7 @@ Die Live-Seite entstand am 26.10.2026; seitdem kamen Radar, Strahlung, Pegel, 11
 
 | Datum | Seite | Änderung |
 | --- | --- | --- |
+| 02.01.2027 | Live | Von der Testseite übernommen: Straubing und Rain bei Straubing in der Ortsauswahl und bei den Warnungen; oben DWD-Windvorhersage, wenn die Windstation mehr als 15 km weg liegt. Service-Worker-Cache auf `bayerwald-v12`. |
 | 02.01.2027 | Test | Straubing und Rain bei Straubing in der Ortsauswahl (Pegel Pfelling und Deggendorf, Pollen Donauniederungen, eigene Archivdaten für Rückblick und Strahlung), auch bei den Warnungen und in Wetter 3D. |
 | 02.01.2027 | Test | Wind oben: Liegt die messende Station mehr als 15 km weg (Blaibach: Großer Arber), steht dort die DWD-Vorhersage für den Ort, gekennzeichnet mit „DWD-Vorhersage“. Gilt für Bayern und Tirol. |
 | 02.01.2027 | Live + Test | Datenabruf startet sich nach jedem Lauf selbst wieder (alle 30 min), weil GitHub den Zeitplan nur alle 5 bis 8 Stunden ausführte. |

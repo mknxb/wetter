@@ -714,7 +714,9 @@ const ORTE_BY = {
   arber:     {name:"Großer Arber",   lat:49.1125, lon:13.1350},
   zwiesel:   {name:"Zwiesel",        lat:49.0236, lon:13.2312},
   regen:     {name:"Regen",          lat:48.9700, lon:13.1270},
-  deggendorf:{name:"Deggendorf",     lat:48.8353, lon:12.9644}
+  deggendorf:{name:"Deggendorf",     lat:48.8353, lon:12.9644},
+  straubing: {name:"Straubing",      lat:48.8817, lon:12.5697},
+  rain:      {name:"Rain bei Straubing", lat:48.9000, lon:12.4700}
 };
 // Ungarn: Warngebiete für MeteoAlarm (Komitate und Großregionen, englisch und ungarisch, je nachdem wie der Feed sie nennt)
 const ORTE_HU = {
@@ -746,7 +748,7 @@ const HU = REGION === "hu", AT = REGION === "at";
 const ORTE = HU ? ORTE_HU : AT ? ORTE_AT : ORTE_BY;
 const START_ORT = START_JE[REGION];   // beim Aufruf immer zuerst
 // Gebiete, für die DWD-Warnungen abgefragt werden
-const WARNPUNKTE = ["blaibach","cham","walderbach","zwiesel","regen","arber","deggendorf"];
+const WARNPUNKTE = ["blaibach","cham","walderbach","zwiesel","regen","arber","deggendorf","straubing","rain"];
 
 /* ---------- Hilfen ---------- */
 const $ = id => document.getElementById(id);
@@ -942,6 +944,18 @@ function cloudLocal(cur, recs, now, wxSources) {
   if (f) return {cc: f.cloud_cover, txt: ZW(`Bewölkung: DWD-Vorhersage für ${ORT.name}${w.cloud_cover != null && st ? ` (Station ${kurz(st.station_name)}, ${Math.round(km)} km: ${Math.round(w.cloud_cover)} %)` : ""}`, `Felhőzet: DWD-előrejelzés ehhez: ${ORT.name}${w.cloud_cover != null && st ? ` (${kurz(st.station_name)} állomás, ${Math.round(km)} km: ${Math.round(w.cloud_cover)} %)` : ""}`)};
   return {cc: w.cloud_cover, txt: st && km > 15 ? ZW(`Bewölkung von Station ${kurz(st.station_name)}, ${Math.round(km)} km`, `Felhőzet a(z) ${kurz(st.station_name)} állomásról, ${Math.round(km)} km`) : null};
 }
+/* Wind für den Ort: Misst die nächste Station keinen Wind, nimmt Bright Sky eine andere (Blaibach: Großer Arber, 1436 m).
+   Liegt die mehr als 15 km weg, gilt die DWD-Vorhersage (MOSMIX) für diesen Ort und diese Stunde. Ungarn: eigene Messwerte. */
+function windLocal(cur, recs, now, wxSources) {
+  if (HU) return null;
+  const w = cur.weather, id = w.fallback_source_ids?.wind_speed_10 ?? w.source_id;
+  const st = cur.sources?.find(s => s.id === id), km = st?.distance != null ? st.distance / 1000 : null;
+  if (w.wind_speed_10 != null && km != null && km <= 15) return null;
+  const fc = new Set((wxSources || []).filter(s => s.observation_type === "forecast").map(s => s.id));
+  const f = recs.filter(r => fc.has(r.source_id) && r.wind_speed != null && Math.abs(Date.parse(r.timestamp) - now) <= 90 * 6e4)
+    .sort((a, b) => Math.abs(Date.parse(a.timestamp) - now) - Math.abs(Date.parse(b.timestamp) - now))[0];
+  return f ? {wind_speed_10: f.wind_speed, wind_direction_10: f.wind_direction, wind_gust_speed_10: f.wind_gust_speed} : null;
+}
 function iconFor(icon, cc, night) {   // Symbol an die Bewölkung des Ortes anpassen (Niederschlag, Nebel bleiben)
   if (!/^(clear|partly-cloudy|cloudy)/.test(icon || "") || cc == null) return icon;
   if (cc < 30) return night ? "clear-night" : "clear-day";
@@ -951,7 +965,7 @@ function iconFor(icon, cc, night) {   // Symbol an die Bewölkung des Ortes anpa
 function renderCurrent(cur, recs, now, wxSources) {
   const src0 = cur.sources?.find(s => s.id === cur.weather.source_id) || cur.sources?.[0];
   const cl = cloudLocal(cur, recs, now, wxSources), sun0 = sunTimes(now, ORT.lat, ORT.lon);
-  const w = {...cur.weather, cloud_cover: cl.cc, icon: iconFor(cur.weather.icon, cl.cc, now < sun0.rise || now > sun0.set)};
+  const wl = windLocal(cur, recs, now, wxSources), w = {...cur.weather, ...wl, cloud_cover: cl.cc, icon: iconFor(cur.weather.icon, cl.cc, now < sun0.rise || now > sun0.set)};
   cur = {...cur, weather: w}; const src = src0;
   CUR = w;
   const sun = sunTimes(now, ORT.lat, ORT.lon);
@@ -985,7 +999,7 @@ function renderCurrent(cur, recs, now, wxSources) {
       <div class="cond"><span class="ico">${icon(w.icon)}</span><b>${esc(condText(w))}</b>${trend}<span id="klima-chip"></span></div>
     </div>
     <div class="stats">
-      <div class="stat" data-wind role="button" tabindex="0" title="${TR("Wind im Umkreis")}"><small>${TR("Wind")} ›</small><b>${arrow}${f0(wind)} <span>km/h ${dir(wdir)}</span></b><em>${TR("Böen")} ${f0(gust)} km/h</em></div>
+      <div class="stat" data-wind role="button" tabindex="0" title="${TR("Wind im Umkreis")}"><small>${TR("Wind")} ›</small><b>${arrow}${f0(wind)} <span>km/h ${dir(wdir)}</span></b><em>${TR("Böen")} ${f0(gust)} km/h</em>${wl ? `<em>${ZW("DWD-Vorhersage", "DWD-előrejelzés")}</em>` : ""}</div>
       <div class="stat"><small>${TR("Regen heute")}</small><b>${RAIN?.ok ? nf(RAIN.today) : "–"} <span>mm</span></b><em>${RAIN?.ok ? `${TR("letzte Stunde")} ${nf(RAIN.hour ?? 0)} mm` : TR("keine Messung")}</em></div>
       <div class="stat"><small>${TR("Feuchte")}</small><b>${f0(w.relative_humidity)} <span>%</span></b></div>
       <div class="stat"><small>${TR("Luftdruck")}</small><b>${f0(w.pressure_msl)} <span>hPa</span></b>${pressTrend(w, recs, now)}</div>
@@ -2121,7 +2135,9 @@ const ORT_CFG = {
   arber:      {pegel:["15221009","15228008"], uv:"Großer Arber", pollen:/Bay\. ?Wald/},
   zwiesel:    {pegel:["15214003","15210206"], uv:"Regensburg", pollen:/Bay\. ?Wald/},
   regen:      {pegel:["15212700","15212008"], uv:"Regensburg", pollen:/Bay\. ?Wald/},
-  deggendorf: {pegel:["10081004","10078000"], uv:"Regensburg", pollen:/Donauniederung/}
+  deggendorf: {pegel:["10081004","10078000"], uv:"Regensburg", pollen:/Donauniederung/},
+  straubing:  {pegel:["10078000","10081004"], uv:"Regensburg", pollen:/Donauniederung/},
+  rain:       {pegel:["10078000","10081004"], uv:"Regensburg", pollen:/Donauniederung/}
 };
 function ortKey() {   // eigener Standort (?lat=&lon=) → nächstgelegener bekannter Ort
   if (ORTE[ORT.key]) return ORT.key;
