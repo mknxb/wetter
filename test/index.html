@@ -165,7 +165,7 @@ button,select{font:inherit;color:inherit}
 main{max-width:1200px;margin:-72px auto 0;position:relative;display:grid;grid-gap:16px;gap:16px;grid-template-columns:minmax(0,1fr);
   padding-top:0;
   padding-bottom:20px;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
-@media (min-width:900px){main{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}.wide{grid-column:1}.side{grid-column:2;grid-row:1 / span 4}.full{grid-column:1 / -1}}
+@media (min-width:900px){main{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}.wide{grid-column:1}.side{grid-column:2;grid-row:1 / span 5}.full{grid-column:1 / -1}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   box-shadow:0 18px 40px -24px rgba(0,0,0,.6);min-width:0}
 .side{display:flex;flex-direction:column;gap:16px;min-width:0}
@@ -406,6 +406,15 @@ h2 small{font:500 .72rem var(--f-body);letter-spacing:.04em;text-transform:none;
 .heat{image-rendering:auto;filter:blur(6px)}
 .kv-bar{display:flex;justify-content:flex-end;margin-top:8px}.chk{font-size:.8rem;color:var(--mu);display:flex;gap:6px;align-items:center;cursor:pointer}.nfg .chk>*+*{margin-left:6px}
 .seg.ansicht{margin:10px 0 2px}
+/* Wind im Umkreis */
+.vm .wv{color:#0b1220}.vm .wv svg,.wr .rv svg{width:13px;height:13px;vertical-align:-2px}
+.vm .wv.vh{background:rgba(11,18,32,.88);color:var(--wc);border:1.5px dashed var(--wc)}
+.rr.wr{grid-template-columns:1.6em minmax(0,1fr) auto 5.6em;height:auto;min-height:46px;padding:4px 0}
+.wr .pill{min-width:0;font-size:.9rem;text-align:center;white-space:nowrap;background:var(--wc);border:1.5px solid var(--wc);padding:5px 6px}
+.wr .pill.vh{background:none;color:var(--wc);border-style:dashed}
+.wind-mehr{display:block;width:100%;margin-top:10px;border:1px dashed var(--line);border-radius:14px;background:none;color:var(--accent);font-weight:600;font-size:.82rem;padding:9px;cursor:pointer}
+#wind .kg-btn{margin-top:-33px}#wind .bigmap{clear:both}
+.stat[data-wind]{cursor:pointer}.stat[data-wind] em{display:block}
 .sti[data-si]{cursor:pointer}.sti[aria-expanded]{background:rgba(255,255,255,.04)}
 .st-det{grid-column:1/-1;padding:6px 0 10px;border-top:1px dashed var(--line)}
 .st-werte{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.78rem;color:var(--mu)}
@@ -488,7 +497,7 @@ body.cam-vo #card-cams{-webkit-backdrop-filter:none;backdrop-filter:none}
   <svg class="ridge" id="ridge" viewBox="0 0 1200 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
   <div class="hero-in">
     <div class="topbar">
-      <span class="brand"><span class="testbadge">Testseite · Stand 02.01. 15:45</span> <span id="brand-txt">Bayerischer Wald · Böhmerwald</span></span>
+      <span class="brand"><span class="testbadge">Testseite · Stand 02.01. 16:45</span> <span id="brand-txt">Bayerischer Wald · Böhmerwald</span></span>
       <span class="umsch"><span class="tg" id="region-tg" role="group" aria-label="Region"><button type="button" data-region="by" aria-pressed="true">Bayerwald</button><button type="button" data-region="at" aria-pressed="false">Tirol</button><button type="button" data-region="hu" aria-pressed="false">Magyarország</button></span>
         <span class="tg" id="lang-tg" role="group" aria-label="Sprache"><button type="button" data-lang="de" aria-pressed="true">DE</button><button type="button" data-lang="hu" aria-pressed="false">HU</button></span></span>
       <span class="stand"><span id="stand">lädt …</span>
@@ -530,6 +539,11 @@ body.cam-vo #card-cams{-webkit-backdrop-filter:none;backdrop-filter:none}
     <div class="rscale" id="rscale">
       <span style="--c:rgb(155,231,255)">0,1</span><span style="--c:rgb(79,195,247)">0,5</span><span style="--c:rgb(42,138,246)">1</span><span style="--c:rgb(34,197,94)">2</span><span style="--c:rgb(234,179,8)">5</span><span style="--c:rgb(249,115,22)">10</span><span style="--c:rgb(239,68,68)">20</span><span style="--c:rgb(192,38,211)">40 mm/h</span>
     </div>
+  </section>
+
+  <section class="card wide" id="card-wind">
+    <h2>Wind im Umkreis <small id="wind-quelle"></small></h2>
+    <div id="wind"><div class="load">Frage Stationen ab …</div></div>
   </section>
 
   <section class="card wide">
@@ -864,7 +878,8 @@ const HU_TXT = {
   "Ambrosia": "parlagfű",
   "keine Sichtdaten": "nincs látótávolság-adat",
   "Regen, Chamb, Donau": "Regen, Chamb, Duna",
-  "Testseite · Stand 02.01. 15:45": "Tesztoldal · 01.02. 15:45",
+  "Testseite · Stand 02.01. 16:45": "Tesztoldal · 01.02. 16:45",
+  "Wind im Umkreis": "Szél a környéken",
   "Granitböden wie im Bayerischen Wald liefern eher höhere natürliche Werte. Quelle: BfS-Messnetz (ODL), Werte über den eigenen Abholdienst.": "A Bajor-erdőhöz hasonló gránittalajokon a természetes értékek inkább magasabbak. Forrás: BfS ODL mérőhálózat, saját letöltő szolgáltatáson át.",
   "Gräser": "fűfélék",
   "Birke": "nyír",
@@ -1219,7 +1234,7 @@ function iconFor(icon2, cc, night) {
   return "cloudy";
 }
 function renderCurrent(cur, recs, now, wxSources) {
-  var _a, _b, _c, _d, _e, _f, _g, _h, _i;
+  var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l;
   const src0 = ((_a = cur.sources) == null ? void 0 : _a.find((s) => s.id === cur.weather.source_id)) || ((_b = cur.sources) == null ? void 0 : _b[0]);
   const cl = cloudLocal(cur, recs, now, wxSources), sun0 = sunTimes(now, ORT.lat, ORT.lon);
   const w = { ...cur.weather, cloud_cover: cl.cc, icon: iconFor(cur.weather.icon, cl.cc, now < sun0.rise || now > sun0.set) };
@@ -1244,11 +1259,11 @@ function renderCurrent(cur, recs, now, wxSources) {
     if (d > 0.7) trend = '<span class="chip up"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12L13 4M7 4h6v6"/></svg>'.concat(TR("steigend, +{0}° in 3 h", f1(d)), "</span>");
     else if (d < -0.7) trend = '<span class="chip down"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4l10 8M7 12h6V6"/></svg>'.concat(TR("fallend, {0}° in 3 h", f1(d)), "</span>");
   }
-  const wind = (_d = (_c = w.wind_speed_10) != null ? _c : w.wind_speed_30) != null ? _d : w.wind_speed_60;
-  const wdir = (_f = (_e = w.wind_direction_10) != null ? _e : w.wind_direction_30) != null ? _f : w.wind_direction_60;
-  const gust = (_h = (_g = w.wind_gust_speed_10) != null ? _g : w.wind_gust_speed_30) != null ? _h : w.wind_gust_speed_60;
+  const wind = (_e = (_d = (_c = w.wind_speed_10) != null ? _c : w.wind_speed_30) != null ? _d : w.wind_speed_60) != null ? _e : w.wind_speed;
+  const wdir = (_h = (_g = (_f = w.wind_direction_10) != null ? _f : w.wind_direction_30) != null ? _g : w.wind_direction_60) != null ? _h : w.wind_direction;
+  const gust = (_k = (_j = (_i = w.wind_gust_speed_10) != null ? _i : w.wind_gust_speed_30) != null ? _j : w.wind_gust_speed_60) != null ? _k : w.wind_gust_speed;
   const arrow = wdir == null ? "" : '<svg class="arrow" viewBox="0 0 24 24" style="transform:rotate('.concat(wdir + 180, 'deg)"><path d="M12 3l5 9h-3.5v9h-3v-9H7z" fill="currentColor"/></svg>');
-  $("cur").innerHTML = '\n    <div class="now">\n      <div class="temp">'.concat(f1(w.temperature), '<sup>°C</sup></div>\n      <div class="cond"><span class="ico">').concat(icon(w.icon), "</span><b>").concat(esc(condText(w)), "</b>").concat(trend, '<span id="klima-chip"></span></div>\n    </div>\n    <div class="stats">\n      <div class="stat"><small>').concat(TR("Wind"), "</small><b>").concat(arrow).concat(f0(wind), " <span>km/h ").concat(dir(wdir), "</span></b><em>").concat(TR("Böen"), " ").concat(f0(gust), ' km/h</em></div>\n      <div class="stat"><small>').concat(TR("Regen heute"), "</small><b>").concat((RAIN == null ? void 0 : RAIN.ok) ? nf(RAIN.today) : "–", " <span>mm</span></b><em>").concat((RAIN == null ? void 0 : RAIN.ok) ? "".concat(TR("letzte Stunde"), " ").concat(nf((_i = RAIN.hour) != null ? _i : 0), " mm") : TR("keine Messung"), '</em></div>\n      <div class="stat"><small>').concat(TR("Feuchte"), "</small><b>").concat(f0(w.relative_humidity), ' <span>%</span></b></div>\n      <div class="stat"><small>').concat(TR("Luftdruck"), "</small><b>").concat(f0(w.pressure_msl), " <span>hPa</span></b>").concat(pressTrend(w, recs, now), '</div>\n      <div class="stat"><small>').concat(TR("Sonne"), "</small><b>").concat(hhmm(sun.rise), "<span>–</span>").concat(hhmm(sun.set), '</b></div>\n      <div class="stat"><small>').concat(TR("Mond"), "</small><b>").concat(moonIcon(MOON.phase)).concat(Math.round(MOON.fraction * 100), " <span>%</span></b><em>").concat(TR(MOON.name), "</em><em>↑ ").concat(MOON.rise ? hhmm(MOON.rise) : "–", " · ↓ ").concat(MOON.set ? hhmm(MOON.set) : "–", "</em></div>\n    </div>");
+  $("cur").innerHTML = '\n    <div class="now">\n      <div class="temp">'.concat(f1(w.temperature), '<sup>°C</sup></div>\n      <div class="cond"><span class="ico">').concat(icon(w.icon), "</span><b>").concat(esc(condText(w)), "</b>").concat(trend, '<span id="klima-chip"></span></div>\n    </div>\n    <div class="stats">\n      <div class="stat" data-wind role="button" tabindex="0" title="').concat(TR("Wind im Umkreis"), '"><small>').concat(TR("Wind"), " ›</small><b>").concat(arrow).concat(f0(wind), " <span>km/h ").concat(dir(wdir), "</span></b><em>").concat(TR("Böen"), " ").concat(f0(gust), ' km/h</em></div>\n      <div class="stat"><small>').concat(TR("Regen heute"), "</small><b>").concat((RAIN == null ? void 0 : RAIN.ok) ? nf(RAIN.today) : "–", " <span>mm</span></b><em>").concat((RAIN == null ? void 0 : RAIN.ok) ? "".concat(TR("letzte Stunde"), " ").concat(nf((_l = RAIN.hour) != null ? _l : 0), " mm") : TR("keine Messung"), '</em></div>\n      <div class="stat"><small>').concat(TR("Feuchte"), "</small><b>").concat(f0(w.relative_humidity), ' <span>%</span></b></div>\n      <div class="stat"><small>').concat(TR("Luftdruck"), "</small><b>").concat(f0(w.pressure_msl), " <span>hPa</span></b>").concat(pressTrend(w, recs, now), '</div>\n      <div class="stat"><small>').concat(TR("Sonne"), "</small><b>").concat(hhmm(sun.rise), "<span>–</span>").concat(hhmm(sun.set), '</b></div>\n      <div class="stat"><small>').concat(TR("Mond"), "</small><b>").concat(moonIcon(MOON.phase)).concat(Math.round(MOON.fraction * 100), " <span>%</span></b><em>").concat(TR(MOON.name), "</em><em>↑ ").concat(MOON.rise ? hhmm(MOON.rise) : "–", " · ↓ ").concat(MOON.set ? hhmm(MOON.set) : "–", "</em></div>\n    </div>");
 }
 function smooth(p) {
   if (p.length < 3) return "M" + p.map((q) => q.join(",")).join("L");
@@ -1455,8 +1470,16 @@ function kurz(n) {
 }
 async function loadStations() {
   var _a;
-  const now = Date.now();
-  const res = await getJSON("/sources", { lat: ORT.lat, lon: ORT.lon, max_dist: RADIUS });
+  const now = Date.now(), ort = ORT.key, windVh = windOrte();
+  let res;
+  try {
+    res = await getJSON("/sources", { lat: ORT.lat, lon: ORT.lon, max_dist: RADIUS });
+  } catch (e) {
+    windVh.then((vh) => {
+      if (ORT.key === ort) renderWind([], vh);
+    });
+    throw e;
+  }
   const map = /* @__PURE__ */ new Map();
   for (const s of res.sources || []) {
     if (s.observation_type !== "synop" && s.observation_type !== "current") continue;
@@ -1479,6 +1502,7 @@ async function loadStations() {
       const fc = (c.value.sources || []).some((x) => x.id === (w == null ? void 0 : w.source_id) && x.observation_type === "forecast");
       if (w && !fc && w.temperature != null && isMeasured(w, "temperature") && now - Date.parse(w.timestamp) < 3 * 36e5)
         out.now = { t: w.temperature, at: new Date(w.timestamp) };
+      if (w && !fc && now - Date.parse(w.timestamp) < 3 * 36e5) out.wind = windWert(w);
       if (w) {
         out.vis = isMeasured(w, "visibility") ? w.visibility : null;
         out.rh = isMeasured(w, "relative_humidity") ? w.relative_humidity : null;
@@ -1512,6 +1536,10 @@ async function loadStations() {
     return out;
   });
   let ok = data.filter(Boolean);
+  const mess = ok.filter((x) => x.wind);
+  windVh.then((vh) => {
+    if (ORT.key === ort) renderWind(mess, vh);
+  });
   if (!ARC.chmi) {
     try {
       ARC.chmi = JSON.parse(await fetchText(ARCHIV + "chmi-temp.json"));
@@ -3687,6 +3715,15 @@ async function loadStationsHU() {
       rh: (_b = x.rh) != null ? _b : null
     };
   }).filter((x) => x.dist <= RADIUS / 1e3);
+  renderWind(huStationen().filter((x) => x.wind != null && now - Date.parse(x.at) < 3 * 36e5).map((x) => ({
+    name: x.name,
+    land: "HU",
+    hoehe: x.hoehe,
+    lat: x.lat,
+    lon: x.lon,
+    dist: km(ORT.lat, ORT.lon, x.lat, x.lon),
+    wind: { v: x.wind, d: x.wdir, g: x.boe, at: new Date(x.at) }
+  })), []);
   if (!ok.length) throw new Error(HUDATA ? "keine Stationen" : "hu.json fehlt");
   renderStationen(ok);
 }
@@ -3868,7 +3905,7 @@ function huUtc(t) {
   const off = Date.UTC(+P.year, +P.month - 1, +P.day, +P.hour % 24, +P.minute, +P.second) - +d;
   return new Date(+d - off).toISOString().slice(0, 16);
 }
-function huStation(g) {
+function huPegelStation(g) {
   var _a, _b, _c, _d;
   const hist = /* @__PURE__ */ new Map();
   for (const [t, v] of g.verlauf || []) if (v != null) hist.set(huUtc(t), v);
@@ -3902,7 +3939,7 @@ async function loadPegelHU() {
   });
   const stufen = new Set(all.map((g) => g.stufe || ""));
   for (const g of all) g.stufeOk = stufen.size > 1 && /gelb|orange|rot|lila/.test(g.stufe || "") ? g.stufe : null;
-  const ST = all.map(huStation), byId = Object.fromEntries(ST.map((s) => [s.id, s]));
+  const ST = all.map(huPegelStation), byId = Object.fromEntries(ST.map((s) => [s.id, s]));
   window.PEGEL_DATA = { stations: ST, updated: HUDATA.updated };
   const haupt = all.find((g) => g.id === PEGEL_HAUPT[ORT.key]) || [...all].sort((a, b) => km(ORT.lat, ORT.lon, a.lat, a.lon) - km(ORT.lat, ORT.lon, b.lat, b.lon))[0];
   const zeile = (g, nr) => {
@@ -4200,6 +4237,9 @@ function initOrt() {
     forceODL = true;
     $("rb-body").innerHTML = '<div class="load">Lade Archiv …</div>';
     $("pegel").innerHTML = '<div class="load">Lade …</div>';
+    kartenWeg($("wind"));
+    $("wind").innerHTML = '<div class="load">'.concat(TR("Lade …"), "</div>");
+    $("wind-quelle").textContent = "";
     refresh();
   });
 }
@@ -4488,7 +4528,7 @@ function tempKarteBauen(el, pts) {
     TK_HEAT ? heat.addTo(m) : heat.remove();
   };
 }
-const ANSICHT = { pegel: "liste", odl: "liste" };
+const ANSICHT = { pegel: "liste", odl: "liste", wind: "karte" };
 function ansichtSchalter(bereich) {
   return '<div class="seg ansicht" data-bereich="'.concat(bereich, '"><button type="button" data-v="liste" aria-pressed="').concat(ANSICHT[bereich] === "liste", '">').concat(ZW("Liste", "Lista"), '</button><button type="button" data-v="karte" aria-pressed="').concat(ANSICHT[bereich] === "karte", '">').concat(TR("Karte"), "</button></div>");
 }
@@ -4505,8 +4545,8 @@ function ansichtAnwenden(bereich) {
   kartenWeg(kv);
   (_a = kv.querySelector(".kg-btn")) == null ? void 0 : _a.remove();
   if (karte) {
-    const bau = bereich === "pegel" ? pegelKarte : odlKarte, el = kv.querySelector(".bigmap");
-    el.before(grossKnopf(TR(bereich === "pegel" ? "Gewässer" : "Strahlung"), bau));
+    const bau = bereich === "wind" ? windKarte : bereich === "pegel" ? pegelKarte : odlKarte, el = kv.querySelector(".bigmap");
+    el.before(grossKnopf(TR(bereich === "wind" ? "Wind im Umkreis" : bereich === "pegel" ? "Gewässer" : "Strahlung"), bau));
     bau(el);
   }
 }
@@ -4588,7 +4628,95 @@ function odlKarte(el) {
   m.fitBounds(nah.concat([[ORT.lat, ORT.lon]]), { padding: [24, 24] });
   setTimeout(() => m.invalidateSize(), 60);
 }
+const WIND_KM = HU ? 50 : 100;
+const WIND_STUFEN = [[65, "#ef5a4b"], [50, "#e88a2e"], [35, "#d9b53f"], [20, "#5fb3a1"], [0, "#8ea2c2"]];
+const WIND_LISTE = 10;
+let WINDP = [], windAlle = false;
+const windStaerke = (p) => {
+  var _a;
+  return Math.max((_a = p.wind.g) != null ? _a : 0, p.wind.v);
+};
+const windFarbe = (p) => WIND_STUFEN.find((s) => Math.round(windStaerke(p)) >= s[0])[1];
+const windPfeil = (w) => w.d == null || w.v < 1 ? "" : '<svg viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate('.concat(Math.round(w.d) + 180, 'deg)"><path d="M12 2l6 11h-4v9h-4v-9H6z" fill="currentColor"/></svg> ');
+function windWert(w) {
+  for (const n of [10, 30, 60]) {
+    const f = "wind_speed_" + n, d = "wind_direction_" + n, g = "wind_gust_speed_" + n;
+    if (w[f] != null && isMeasured(w, f)) return { v: w[f], d: isMeasured(w, d) ? w[d] : null, g: isMeasured(w, g) ? w[g] : null, at: new Date(w.timestamp) };
+  }
+  return null;
+}
+async function windOrte() {
+  if (HU || AT) return [];
+  const von = new Date(Math.ceil(Date.now() / 36e5) * 36e5), bis = new Date(von.getTime() + 36e5);
+  const orte = Object.entries(ORTE).sort((a, b) => (b[0] === ORT.key) - (a[0] === ORT.key));
+  const roh = await pool(orte, 4, async ([, o]) => {
+    const d = await getJSON("/weather", { lat: o.lat, lon: o.lon, date: von.toISOString(), last_date: bis.toISOString() });
+    const q = new Set((d.sources || []).filter((x) => x.observation_type === "forecast").map((x) => x.id));
+    const w = (d.weather || []).find((x) => q.has(x.source_id) && x.wind_speed != null && isMeasured(x, "wind_speed"));
+    return w ? {
+      name: o.name,
+      land: "DE",
+      vh: true,
+      punkt: w.source_id,
+      lat: o.lat,
+      lon: o.lon,
+      dist: km(ORT.lat, ORT.lon, o.lat, o.lon),
+      wind: { v: w.wind_speed, d: w.wind_direction, g: w.wind_gust_speed, at: new Date(w.timestamp) }
+    } : null;
+  });
+  const da = /* @__PURE__ */ new Set();
+  return roh.filter((x) => x && !da.has(x.punkt) && da.add(x.punkt));
+}
+function renderWind(mess, vh) {
+  const nah = mess.filter((p) => p.lat != null && p.dist != null && p.dist <= WIND_KM);
+  WINDP = nah.concat(vh.filter((v) => !nah.some((p) => km(p.lat, p.lon, v.lat, v.lon) < 4))).sort((a, b) => windStaerke(b) - windStaerke(a));
+  const box = $("wind"), hatVh = WINDP.some((p) => p.vh);
+  $("wind-quelle").textContent = ZW("".concat(WIND_KM, " km um ").concat(ORT.name), "".concat(ORT.name, " ").concat(WIND_KM, " km-es körzete"));
+  kartenWeg(box);
+  if (!WINDP.length) {
+    box.innerHTML = '<div class="note">'.concat(ZW("Gerade meldet keine Station in der Nähe Wind.", "Jelenleg egyik közeli állomás sem jelent szelet."), "</div>");
+    return;
+  }
+  box.innerHTML = ansichtSchalter("wind") + '<div class="lv"></div><div class="kv" hidden><div class="bigmap"></div>\n    <div class="legend"><span>'.concat(ZW("Böen km/h:", "Széllökés km/h:"), "</span>").concat(WIND_STUFEN.slice().reverse().map(([ab, c]) => '<span><i style="background:'.concat(c, '"></i>').concat(ab ? ZW("ab " + ab, ab + "-tól") : ZW("unter 20", "20 alatt"), "</span>")).join(""), '</div></div>\n    <div class="note">').concat(ZW("Zahl = Wind in km/h, Farbe = Böen. Der Pfeil zeigt, wohin der Wind weht.", "Szám = szél km/h-ban, szín = széllökés. A nyíl azt mutatja, merre fúj a szél.")).concat(hatVh ? " " + ZW("Gestrichelt = Vorhersage des DWD, nicht gemessen.", "Szaggatott = a DWD előrejelzése, nem mért érték.") : "").concat(WIND_KM > 50 && WINDP.filter((p) => p.dist <= 50).length >= 6 ? " " + ZW("Weiter entfernte Stationen stehen in der Liste und im Vollbild beim Herauszoomen.", "A távolabbi állomások a listában és a teljes képernyős térképen, kicsinyítve láthatók.") : "", "</div>");
+  windListe();
+  ansichtAnwenden("wind");
+}
+function windListe() {
+  const lv = $("wind").querySelector(".lv"), rows = windAlle ? WINDP : WINDP.slice(0, WIND_LISTE);
+  lv.innerHTML = rows.map((p, i) => '<div class="rr wr" style="--wc:'.concat(windFarbe(p), '"><span class="rk">').concat(i + 1, '</span><span class="rn"><b>').concat(esc(p.name), "</b><small>").concat(Math.round(p.dist), " km").concat(p.hoehe != null ? " · ".concat(Math.round(p.hoehe), " m") : "", " · ").concat(p.vh ? ZW("Vorhersage", "előrejelzés") + " " : "").concat(hhmm(p.wind.at), '</small></span>\n    <span class="rv">').concat(windPfeil(p.wind)).concat(f0(p.wind.v), " <small>").concat(p.wind.v < 1 ? "" : dir(p.wind.d), '</small></span><span class="pill').concat(p.vh ? " vh" : "", '">').concat(p.wind.g != null ? "".concat(ZW("Böen", "Lökés"), " ").concat(f0(p.wind.g)) : "–", "</span></div>")).join("") + (WINDP.length > WIND_LISTE ? '<button type="button" class="wind-mehr">'.concat(windAlle ? ZW("Weniger anzeigen", "Kevesebb") : ZW("Alle ".concat(WINDP.length, " anzeigen"), "Mind a ".concat(WINDP.length, " megjelenítése")), "</button>") : "");
+}
+function windKarte(el) {
+  const m = grundkarte(el);
+  if (!m) return;
+  for (const p of WINDP) {
+    const ic = L.divIcon({ className: "vm", html: '<span class="wv'.concat(p.vh ? " vh" : "", '" style="--wc:').concat(windFarbe(p)).concat(p.vh ? "" : ";background:".concat(windFarbe(p)), '">').concat(windPfeil(p.wind)).concat(f0(p.wind.v), "</span>"), iconSize: null });
+    L.marker([p.lat, p.lon], { icon: ic, title: p.name, riseOnHover: true, zIndexOffset: Math.round(windStaerke(p)) * 20 }).addTo(m).on("click", () => L.popup({ closeButton: false }).setLatLng([p.lat, p.lon]).setContent("<b>".concat(esc(p.name), "</b><br>").concat(TR("Wind"), " ").concat(f0(p.wind.v), " km/h").concat(p.wind.v < 1 ? "" : " " + dir(p.wind.d)).concat(p.wind.g != null ? "<br>".concat(TR("Böen"), " ").concat(f0(p.wind.g), " km/h") : "", "<br>").concat(p.vh ? ZW("Vorhersage für", "előrejelzés:") : ZW("gemessen", "mérve:"), " ").concat(hhmm(p.wind.at)).concat(UHR, "<br>").concat(p.hoehe != null ? Math.round(p.hoehe) + " m · " : "").concat(Math.round(p.dist), " km")).openOn(m));
+  }
+  ortMarker(m);
+  const nah = WINDP.filter((p) => p.dist <= 50), aus = nah.length >= 6 ? nah : WINDP;
+  m.fitBounds(aus.map((p) => [p.lat, p.lon]).concat([[ORT.lat, ORT.lon]]), { padding: [24, 24] });
+  setTimeout(() => m.invalidateSize(), 60);
+}
+function initWind() {
+  $("wind").addEventListener("click", (e) => {
+    if (e.target.closest(".wind-mehr")) {
+      windAlle = !windAlle;
+      windListe();
+    }
+  });
+  const hin = () => $("card-wind").scrollIntoView({ behavior: "smooth", block: "start" });
+  $("cur").addEventListener("click", (e) => {
+    if (e.target.closest("[data-wind]")) hin();
+  });
+  $("cur").addEventListener("keydown", (e) => {
+    if ((e.key === "Enter" || e.key === " ") && e.target.closest("[data-wind]")) {
+      e.preventDefault();
+      hin();
+    }
+  });
+}
 function initKarten() {
+  initWind();
   document.addEventListener("click", (e) => {
     const b = e.target.closest(".ansicht button[data-v]");
     if (!b) return;
