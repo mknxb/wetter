@@ -297,6 +297,7 @@ h2 small{font:500 .72rem var(--f-body);letter-spacing:.04em;text-transform:none;
 .rscale{display:flex;margin-top:8px;font-size:.66rem;color:var(--mu)}
 .rscale span{flex:1;padding-top:6px;border-top:6px solid var(--c);text-align:left}
 /* Pegel */
+.pg-vl + .odl-spark{display:none}
 .pg{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
 .pg .nm b{font-weight:600}.pg .nm a{color:inherit;text-decoration:none}.pg .nm small{display:block;color:var(--mu);font-size:.72rem}
 .pv{text-align:right;font-size:.75rem;color:var(--mu)}.pv b{font:700 1.15rem var(--f-disp);color:var(--fg);margin-right:2px}
@@ -309,6 +310,15 @@ h2 small{font:500 .72rem var(--f-body);letter-spacing:.04em;text-transform:none;
 .pgx{cursor:pointer;grid-template-columns:minmax(0,1fr) auto 14px}
 .pgx::after{content:"";width:7px;height:7px;border-right:2px solid var(--mu);border-bottom:2px solid var(--mu);transform:rotate(45deg);justify-self:center;transition:transform .2s;margin-top:-4px}
 .pgx[aria-expanded="true"]::after{transform:rotate(-135deg);margin-top:4px;border-color:var(--accent)}
+.lage::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--lc);margin-right:6px;vertical-align:1px}.pv .lage{white-space:nowrap}
+.pt .up{color:var(--amber)}.pt .dn{color:var(--accent)}.rn .lage{font-weight:600;color:var(--fg)}.rn .lage::before{width:7px;height:7px;margin-right:4px}
+/* Balken für Seen (0 bis 100 %) und Flüsse (tiefster Stand bis Meldestufe 1) */
+.pgx.spk::after{grid-column:3;grid-row:1}.spk .fb{grid-column:1 / -1;grid-row:2;min-width:0;padding-bottom:4px}
+.fb-b{position:relative;height:16px;border-radius:8px;overflow:hidden;border:1px solid rgba(140,196,255,.35);
+  background:repeating-linear-gradient(135deg,rgba(140,196,255,.13) 0 4px,transparent 4px 9px)}
+.fb-b i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#2f76c4,#6fb7ff)}.fb-b i.hw{background:#e88a2e}
+.fb-s{display:flex;justify-content:space-between;font-size:.68rem;color:var(--mu);margin-top:3px}
+.fb p{margin:6px 0 0;font-size:.8rem;line-height:1.4}.fb p small{display:block;color:var(--mu);font-size:.72rem}
 .pgx:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .pg-vl{padding:4px 0 12px}.pg-vl .seg{margin:4px 0 8px}.pg-vl .note a{color:var(--accent)}
 .grp{margin-top:12px;padding:4px 12px 8px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025)}
@@ -339,32 +349,34 @@ h2 small{font:500 .72rem var(--f-body);letter-spacing:.04em;text-transform:none;
 .sti .nm{min-width:0;line-height:1.15}.sti .nm b{display:block;font-size:.84rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sti .nm small{display:block;font-size:.64rem;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sti .pill{font-size:.8rem;padding:2px 6px;min-width:0;width:auto;justify-self:end}
-.minimap{height:170px;border-radius:12px;overflow:hidden;margin:6px 0 4px;border:1px solid var(--line)}
-.bigmap{height:min(62vh,440px);border-radius:14px;overflow:hidden;margin-top:8px;border:1px solid var(--line)}
-.minimap,.bigmap{position:relative;z-index:0;isolation:isolate;-webkit-mask-image:-webkit-radial-gradient(white,black);transform:translateZ(0)}
-.minimap .leaflet-control-attribution,.bigmap .leaflet-control-attribution{font-size:9px;background:rgba(11,18,32,.6);color:#aab}
-.minimap .leaflet-control-attribution a,.bigmap .leaflet-control-attribution a{color:#cde}
 .maplink{display:inline-block;font-size:.78rem;color:var(--accent);margin:2px 0 8px;text-decoration:none}
-.mmtip{background:rgba(11,18,32,.85);color:#fff;border:0;font-size:.72rem;padding:2px 6px;box-shadow:none}.mmtip::before{display:none}
 .vm span{display:inline-block;transform:translate(-50%,-50%);padding:2px 6px;border-radius:8px;font:700 12px/1.25 var(--f-disp);letter-spacing:.02em;
   white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.55);cursor:pointer}
 .heat{image-rendering:auto;filter:blur(6px)}
-.kv-bar{display:flex;justify-content:flex-end;margin-top:8px}.chk{font-size:.8rem;color:var(--mu);display:flex;gap:6px;align-items:center;cursor:pointer}
-.seg.ansicht{margin:10px 0 2px}
+/* Wind im Umkreis */
+.vm .wv{color:#0b1220}.vm .wv svg,.wr .rv svg{width:13px;height:13px;vertical-align:-2px}
+.vm .wv.vh{background:rgba(11,18,32,.88);color:var(--wc);border:1.5px dashed var(--wc)}
+.rr.wr{grid-template-columns:1.6em minmax(0,1fr) auto 5.6em;height:auto;min-height:46px;padding:4px 0}
+.wr .pill{min-width:0;font-size:.9rem;text-align:center;white-space:nowrap;background:var(--wc);border:1.5px solid var(--wc);padding:5px 6px}
+.wr .pill.vh{background:none;color:var(--wc);border-style:dashed}
+.wind-mehr{display:block;width:100%;margin-top:10px;border:1px dashed var(--line);border-radius:14px;background:none;color:var(--accent);font-weight:600;font-size:.82rem;padding:9px;cursor:pointer}
+.stat[data-wind]{cursor:pointer}.stat[data-wind] em{display:block}
 .sti[data-si]{cursor:pointer}.sti[aria-expanded]{background:rgba(255,255,255,.04)}
 .st-det{grid-column:1/-1;padding:6px 0 10px;border-top:1px dashed var(--line)}
 .st-werte{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.78rem;color:var(--mu)}.st-werte b{color:var(--tx,#eef3fb)}.st-werte small{font-size:.66rem}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#121b2e;color:#eef3fb}.leaflet-popup-content{font-size:.82rem;margin:8px 12px}.leaflet-popup-content a{color:var(--accent)}
-.minimap.tapbar{cursor:zoom-in}
-.map-tap{position:absolute;inset:0;z-index:1100;background:transparent;border:0;padding:0;cursor:zoom-in;-webkit-tap-highlight-color:transparent}
-.map-tap span{position:absolute;right:8px;top:8px;font:500 .68rem var(--f-body);padding:3px 7px;border-radius:8px;background:rgba(11,18,32,.75);color:#dfe8f6}
-.kg-btn{float:right;margin:8px 0 -4px;background:none;border:1px solid var(--line);border-radius:10px;color:var(--accent);font:600 .75rem var(--f-body);padding:5px 9px;cursor:pointer}
-.kgross{position:fixed;inset:0;z-index:2000;background:rgba(4,8,18,.72);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 10px max(12px,env(safe-area-inset-bottom))}
-.kg-in{width:min(980px,100%);height:min(86vh,760px);display:flex;flex-direction:column;background:#0f1729;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
-.kg-h{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--line)}
-.kg-h b{font-size:.92rem}
-.kg-x{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#fff;font-size:1.4rem;line-height:1;cursor:pointer}
-.kg-map{flex:1;min-height:0;position:relative;isolation:isolate}
+/* Eine Karte für alles */
+#karte-wahl{display:flex;flex-wrap:nowrap;gap:5px;margin:0 0 10px}
+#karte-wahl button{flex:1 1 0;min-width:0;padding:7px 1px 6px;border-radius:12px;font-size:.68rem;line-height:1.2;text-align:center;white-space:nowrap}
+#karte-wahl button[aria-pressed="true"]{background:rgba(140,196,255,.12)}#karte-wahl svg{display:block;width:20px;height:20px;margin:0 auto 3px}
+.karte-h{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.karte-h h2{flex-wrap:wrap}
+.kg-btn{flex:none;margin:-4px 0 8px;background:none;border:1px solid var(--line);border-radius:10px;color:var(--accent);font:600 .75rem var(--f-body);padding:6px 10px;cursor:pointer}
+.karte-zu,.kz{background:none;border:0;padding:6px 0;color:var(--accent);font:600 .82rem var(--f-body);cursor:pointer;text-align:left}
+.kz{display:block}.kz svg{width:14px;height:14px;vertical-align:-2px;margin-right:5px}
+#card-karte .radar{z-index:0;isolation:isolate}#card-karte .leaflet-control-attribution{font-size:9px}
+#card-karte.voll{position:fixed;top:0;left:0;right:0;bottom:0;z-index:2000;margin:0;border-radius:0;border:0;background:#0f1729;display:flex;flex-direction:column;overflow:auto;
+  padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+#card-karte.voll .radar{flex:1 0 260px;height:auto}
 body.noscroll{overflow:hidden}
 .pall{margin-top:10px}.pall summary{cursor:pointer;color:var(--accent);font-size:.85rem;font-weight:600;padding:6px 0}
 
@@ -456,18 +468,24 @@ body.cam-vo #card-cams{-webkit-backdrop-filter:none;backdrop-filter:none}
   </section>
 
 
-  <section class="card wide">
-    <h2>Regenradar <small id="rad-quelle">DWD · letzte Stunde und 2 h Vorhersage</small></h2>
+  <section class="card wide" id="card-karte">
+    <div class="karte-h"><h2>Wetterkarte <small id="rad-quelle"></small></h2><button type="button" class="kg-btn" id="karte-voll">⤢ Vollbild</button></div>
+    <div class="seg" id="karte-wahl" role="group" aria-label="Wetterkarte"></div>
     <p class="rad-sum" id="rad-sum">Lade Radarbilder …</p>
+    <p class="rad-sum" id="karte-sum" hidden></p>
     <div class="radar"><div id="radarmap"></div></div>
-    <div class="rad-ctl">
-      <button class="icon-btn" id="rad-play" type="button" aria-label="Abspielen"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></svg></button>
-      <input type="range" id="rad-slider" min="0" max="0" value="0" aria-label="Zeitpunkt">
-      <span class="rad-time" id="rad-time">–</span>
+    <div id="rad-teil">
+      <div class="rad-ctl">
+        <button class="icon-btn" id="rad-play" type="button" aria-label="Abspielen"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></svg></button>
+        <input type="range" id="rad-slider" min="0" max="0" value="0" aria-label="Zeitpunkt">
+        <span class="rad-time" id="rad-time">–</span>
+      </div>
+      <div class="rscale" id="rscale">
+        <span style="--c:rgb(155,231,255)">0,1</span><span style="--c:rgb(79,195,247)">0,5</span><span style="--c:rgb(42,138,246)">1</span><span style="--c:rgb(34,197,94)">2</span><span style="--c:rgb(234,179,8)">5</span><span style="--c:rgb(249,115,22)">10</span><span style="--c:rgb(239,68,68)">20</span><span style="--c:rgb(192,38,211)">40 mm/h</span>
+      </div>
     </div>
-    <div class="rscale" id="rscale">
-      <span style="--c:rgb(155,231,255)">0,1</span><span style="--c:rgb(79,195,247)">0,5</span><span style="--c:rgb(42,138,246)">1</span><span style="--c:rgb(34,197,94)">2</span><span style="--c:rgb(234,179,8)">5</span><span style="--c:rgb(249,115,22)">10</span><span style="--c:rgb(239,68,68)">20</span><span style="--c:rgb(192,38,211)">40 mm/h</span>
-    </div>
+    <div id="karte-teil" hidden></div>
+    <details class="pall" id="wind-teil" hidden><summary>Alle Windwerte als Liste</summary><div id="wind"></div></details>
   </section>
 
   <section class="card wide">
@@ -491,12 +509,11 @@ body.cam-vo #card-cams{-webkit-backdrop-filter:none;backdrop-filter:none}
         <button type="button" role="tab" data-p="st-jetzt" aria-selected="true">Jetzt</button>
         <button type="button" role="tab" data-p="st-12h" aria-selected="false">12 h</button>
         <button type="button" role="tab" data-p="st-24h" aria-selected="false">24 h</button>
-        <button type="button" role="tab" data-p="st-karte" aria-selected="false">Karte</button>
       </div>
       <div id="st-jetzt" class="st2"><div class="load">Frage Stationen ab …</div></div>
       <div id="st-12h" class="st2" hidden></div>
       <div id="st-24h" class="st2" hidden></div>
-      <div id="st-karte" hidden></div>
+      <button type="button" class="kz" data-e="temp">Auf der Karte ansehen ›</button>
     </section>
     <section class="card" id="card-odl">
       <h2>Strahlung <small id="odl-quelle">BfS-Messnetz</small></h2>
@@ -651,7 +668,7 @@ const HU_TXT = {
   "sehr hoch":"nagyon magas", "hoch":"magas", "mittel":"közepes", "niedrig":"alacsony", "gering":"alacsony", "keine":"nincs",
   "diesig":"párás", "Alpenblick":"Alpok-kilátás", "Alpenblick möglich":"Alpok-kilátás lehetséges", "sehr klare Luft":"nagyon tiszta levegő",
   "gute Fernsicht":"jó látótávolság", "mäßige Sicht":"közepes látás", "klar, morgen früh schauen":"tiszta, reggel érdemes nézni", "nachts":"éjjel",
-  "Ambrosia":"parlagfű", "keine Sichtdaten":"nincs látótávolság-adat", "Regen, Chamb, Donau":"Regen, Chamb, Duna", "Testseite · Stand 27.11. 21:00":"Tesztoldal · 23.11. 22:15",
+  "Ambrosia":"parlagfű", "keine Sichtdaten":"nincs látótávolság-adat", "Regen, Chamb, Donau":"Regen, Chamb, Duna", "Wind im Umkreis":"Szél a környéken", "Wetterkarte":"Időjárási térkép", "⤢ Vollbild":"⤢ Teljes képernyő", "Auf der Karte ansehen ›":"Megnézem a térképen ›", "Alle Windwerte als Liste":"Minden szélérték listában",
   "Granitböden wie im Bayerischen Wald liefern eher höhere natürliche Werte. Quelle: BfS-Messnetz (ODL), Werte über den eigenen Abholdienst.":"A Bajor-erdőhöz hasonló gránittalajokon a természetes értékek inkább magasabbak. Forrás: BfS ODL mérőhálózat, saját letöltő szolgáltatáson át.", "Gräser":"fűfélék", "Birke":"nyír", "Erle":"éger", "Beifuß":"üröm", "Hasel":"mogyoró", "Esche":"kőris", "Roggen":"rozs",
   "Gesundheitstipps":"egészségügyi tippek", "kaum Einfluss":"alig van hatása", "Balaton":"Balaton", "Balaton (Mittel)":"Balaton (átlag)",
   "Balaton Wasser":"Balaton víz", "Budapest (Vigadó tér)":"Budapest (Vigadó tér)", "Esztergom":"Esztergom", "Mittel":"Átlag",
@@ -958,9 +975,9 @@ function renderCurrent(cur, recs, now, wxSources) {
     if (d > 0.7) trend = `<span class="chip up"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12L13 4M7 4h6v6"/></svg>${TR("steigend, +{0}° in 3 h", f1(d))}</span>`;
     else if (d < -0.7) trend = `<span class="chip down"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4l10 8M7 12h6V6"/></svg>${TR("fallend, {0}° in 3 h", f1(d))}</span>`;
   }
-  const wind = w.wind_speed_10 ?? w.wind_speed_30 ?? w.wind_speed_60;
-  const wdir = w.wind_direction_10 ?? w.wind_direction_30 ?? w.wind_direction_60;
-  const gust = w.wind_gust_speed_10 ?? w.wind_gust_speed_30 ?? w.wind_gust_speed_60;
+  const wind = w.wind_speed_10 ?? w.wind_speed_30 ?? w.wind_speed_60 ?? w.wind_speed;   // wind_speed ohne Zusatz: Stundenwert, wenn keine Station meldet
+  const wdir = w.wind_direction_10 ?? w.wind_direction_30 ?? w.wind_direction_60 ?? w.wind_direction;
+  const gust = w.wind_gust_speed_10 ?? w.wind_gust_speed_30 ?? w.wind_gust_speed_60 ?? w.wind_gust_speed;
   const arrow = wdir == null ? "" : `<svg class="arrow" viewBox="0 0 24 24" style="transform:rotate(${wdir + 180}deg)"><path d="M12 3l5 9h-3.5v9h-3v-9H7z" fill="currentColor"/></svg>`;
   $("cur").innerHTML = `
     <div class="now">
@@ -968,7 +985,7 @@ function renderCurrent(cur, recs, now, wxSources) {
       <div class="cond"><span class="ico">${icon(w.icon)}</span><b>${esc(condText(w))}</b>${trend}<span id="klima-chip"></span></div>
     </div>
     <div class="stats">
-      <div class="stat"><small>${TR("Wind")}</small><b>${arrow}${f0(wind)} <span>km/h ${dir(wdir)}</span></b><em>${TR("Böen")} ${f0(gust)} km/h</em></div>
+      <div class="stat" data-wind role="button" tabindex="0" title="${TR("Wind im Umkreis")}"><small>${TR("Wind")} ›</small><b>${arrow}${f0(wind)} <span>km/h ${dir(wdir)}</span></b><em>${TR("Böen")} ${f0(gust)} km/h</em></div>
       <div class="stat"><small>${TR("Regen heute")}</small><b>${RAIN?.ok ? nf(RAIN.today) : "–"} <span>mm</span></b><em>${RAIN?.ok ? `${TR("letzte Stunde")} ${nf(RAIN.hour ?? 0)} mm` : TR("keine Messung")}</em></div>
       <div class="stat"><small>${TR("Feuchte")}</small><b>${f0(w.relative_humidity)} <span>%</span></b></div>
       <div class="stat"><small>${TR("Luftdruck")}</small><b>${f0(w.pressure_msl)} <span>hPa</span></b>${pressTrend(w, recs, now)}</div>
@@ -1153,8 +1170,10 @@ function kurz(n) {
 }
 
 async function loadStations() {
-  const now = Date.now();
-  const res = await getJSON("/sources", {lat:ORT.lat, lon:ORT.lon, max_dist:RADIUS});
+  const now = Date.now(), ort = ORT.key, windVh = windOrte();
+  let res;
+  try { res = await getJSON("/sources", {lat:ORT.lat, lon:ORT.lon, max_dist:RADIUS}); }
+  catch (e) { windVh.then(vh => { if (ORT.key === ort) renderWind([], vh); }); throw e; }
   const map = new Map();
   for (const s of res.sources || []) {
     if (s.observation_type !== "synop" && s.observation_type !== "current") continue;
@@ -1177,6 +1196,7 @@ async function loadStations() {
       const fc = (c.value.sources || []).some(x => x.id === w?.source_id && x.observation_type === "forecast");
       if (w && !fc && w.temperature != null && isMeasured(w, "temperature") && now - Date.parse(w.timestamp) < 3 * 36e5)
         out.now = {t:w.temperature, at:new Date(w.timestamp)};
+      if (w && !fc && now - Date.parse(w.timestamp) < 3 * 36e5) out.wind = windWert(w);
       if (w) { out.vis = isMeasured(w, "visibility") ? w.visibility : null; out.rh = isMeasured(w, "relative_humidity") ? w.relative_humidity : null; }
     }
     if (h.status === "fulfilled") {
@@ -1194,6 +1214,8 @@ async function loadStations() {
     return out;
   });
   let ok = data.filter(Boolean);
+  const mess = ok.filter(x => x.wind);
+  windVh.then(vh => { if (ORT.key === ort) renderWind(mess, vh); });
   if (!ARC.chmi) { try { ARC.chmi = JSON.parse(await fetchText(ARCHIV + "chmi-temp.json")); } catch {} }
   // Tschechien: alle Stationen des Wetterdienstes ČHMÚ (eigener Abholdienst) statt nur der großen SYNOP-Stationen
   const tv = (t, at) => t != null ? {t, at: new Date(at)} : null;
@@ -1217,7 +1239,7 @@ function renderStationen(ok) {
   $("st-jetzt").innerHTML = stSpalten(cold, warm, "now", "now", TR("Kälteste"), TR("Wärmste"));
   $("st-12h").innerHTML = stSpalten(mins, maxs, "min", "max", TR("Tiefstwerte 12 h"), TR("Höchstwerte 12 h"));
   $("st-24h").innerHTML = stSpalten(min24, max24, "min24", "max24", TR("Tiefstwerte 24 h"), TR("Höchstwerte 24 h"));
-  if (!$("st-karte").hidden) tempKarte();
+  karteNeu("temp");
 }
 
 /* ---------- Regenradar (DWD über Bright Sky) ---------- */
@@ -1241,6 +1263,8 @@ function radarMap() {
   if (RAD.map || typeof L === "undefined") return RAD.map;
   RAD.map = L.map("radarmap", {zoomControl:true, attributionControl:true, scrollWheelZoom:false, dragging:!L.Browser.mobile, tap:false})
     .setView([ORT.lat, ORT.lon], 9);
+  RAD.g = L.layerGroup(); KARTE.g = L.layerGroup().addTo(RAD.map);
+  RAD.map.on("popupopen", e => { KARTE.offen = e.popup._source?.key ?? null; }).on("popupclose", () => { KARTE.offen = null; });
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:13, className:"darktiles",
     attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Radar: ' + (HU || AT ? '<a href="https://www.rainviewer.com">RainViewer</a>' : 'DWD')}).addTo(RAD.map);
   return RAD.map;
@@ -1293,13 +1317,8 @@ async function loadRadar() {
   RAD.iNow = iNow;
   const map = radarMap();
   if (map) {
-    map.setView([ORT.lat, ORT.lon], map.getZoom());
     if (RAD.overlay) RAD.overlay.remove();
-    RAD.overlay = L.imageOverlay(frames[iNow].url, RAD.bounds, {opacity:.85, interactive:false}).addTo(map);
-    if (RAD.marker) RAD.marker.remove();
-    RAD.marker = L.circleMarker([ORT.lat, ORT.lon], {radius:6, color:"#0c1426", weight:2, fillColor:"#ffffff", fillOpacity:1})
-      .bindTooltip(ORT.name, {permanent:true, direction:"right", className:"maplabel"}).addTo(map);
-    setTimeout(() => map.invalidateSize(), 50);
+    RAD.overlay = L.imageOverlay(frames[iNow].url, RAD.bounds, {opacity:.85, interactive:false}).addTo(RAD.g);
   }
   const sl = $("rad-slider"); sl.max = frames.length - 1;
   showFrame(iNow);
@@ -1333,7 +1352,7 @@ function togglePlay(on) {
     ? '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>'
     : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></svg>';
   if (RAD.playing) RAD.timer = setInterval(() => {
-    if (document.hidden || !RAD.frames.length) return;
+    if (document.hidden || !RAD.frames.length || KARTE.e !== "regen") return;
     showFrame((RAD.i + 1) % RAD.frames.length);
   }, 450);
 }
@@ -1435,50 +1454,102 @@ function pTrend(s) {
    Inhaltslinie ist nicht veröffentlicht; Näherung V ~ ((h − 700) / 68)^3,46, abgeglichen an einen veröffentlichten
    Stauinhalt (753,30 m ≈ 8,96 Mio m³). 100 % = Stauziel 767 m. Ergebnis daher "ca.".
    Drachensee: Dauerstau 405,00 m (2,3 Mio m³), Vollstau 408,25 m (6,3 Mio m³), dazwischen 4,0 Mio m³ Hochwasser-Rückhalteraum (WWA Regensburg). */
-const SPEICHER = {
+const SPEICHER = {   // stand(h): p = Füllung in % (100 % = voll), normal = Füllung im Normalbetrieb in %, text = ein Satz dazu
   "15215600": {
-    wert: h => Math.max(0, Math.min(105, 100 * Math.pow(Math.max(0, h - 700) / 67, 3.46))),   // 100 % = Stauziel 767 m
-    zeile: (h, v) => ({big: `${Math.round(v)} %`, lbl: ZW("gefüllt (ca.)", "telítettség (kb.)"), sub: ZW(`${nf(h, 2)} m ü. NN · ${nf(767 - h, 1)} m unter Stauziel`, `${nf(h, 2)} m tszf. · ${nf(767 - h, 1)} m-rel a duzzasztási cél alatt`)}),
-    unit: "%", yF: v => nf(v, 2), info: ZW("Füllstand ca. in Prozent, 100 % = Stauziel 767 m ü. NN. Näherung aus dem Wasserspiegel, eine amtliche Inhaltskurve ist nicht veröffentlicht.", "Telítettség kb. százalékban, 100 % = duzzasztási cél 767 m tszf. Közelítés a vízszintből, hivatalos térfogatgörbe nincs közzétéve.")
+    wert: h => Math.max(0, Math.min(105, 100 * Math.pow(Math.max(0, h - 700) / 67, 3.46))),
+    stand(h) { const p = this.wert(h);
+      return {p, voll: ZW("100 % = Stauziel", "100 % = duzzasztási cél"),
+        text: ZW(`Trinkwasservorrat: rund ${Math.round(p / 100 * 19.8)} von 20 Mio. m³.`, `Ivóvízkészlet: kb. ${Math.round(p / 100 * 19.8)} / 20 millió m³.`),
+        sub: h < 767 ? ZW(`Der Wasserspiegel liegt ${nf(767 - h, 1)} m unter „voll“.`, `A vízszint ${nf(767 - h, 1)} m-rel a „tele” szint alatt van.`) : ZW("Das Stauziel ist erreicht.", "A duzzasztási célt elérte.")}; },
+    unit: "%", yF: v => nf(v, 1), info: ZW("Füllung in Prozent, 100 % = Stauziel 767 m ü. NN. Aus dem Wasserspiegel geschätzt, eine amtliche Inhaltskurve ist nicht veröffentlicht.", "Telítettség százalékban, 100 % = duzzasztási cél 767 m tszf. A vízszintből becsülve, hivatalos térfogatgörbe nincs közzétéve.")
   },
   "15242406": {
     wert: h => (h - 405) * 100,
-    zeile: (h, v) => { const p = Math.max(0, Math.min(100, (h - 405) / 3.25 * 100));
-      return {big: p < 1 ? TR("normal") : `${Math.round(p)} %`, lbl: TR(p < 1 ? "Rückhalteraum frei" : "Rückhalteraum belegt"), sub: ZW(`${nf(h, 2)} m ü. NN · ${v >= 0 ? "+" : "−"}${nf(Math.abs(v), 0)} cm zum Dauerstau`, `${nf(h, 2)} m tszf. · ${v >= 0 ? "+" : "−"}${nf(Math.abs(v), 0)} cm az állandó duzzasztáshoz képest`)}; },
-    unit: "cm", yF: v => nf(v, 0), info: ZW("Wasserspiegel in cm über dem Dauerstau (405,00 m ü. NN). Bei Hochwasser füllt sich der Rückhalteraum bis zum Vollstau 408,25 m (+325 cm, 4 Mio m³).", "Vízszint cm-ben az állandó duzzasztási szint (405,00 m tszf.) felett. Árvízkor a tározótér a teljes duzzasztásig, 408,25 m-ig telik (+325 cm, 4 millió m³).")
+    stand(h) { const hw = Math.max(0, Math.min(1, (h - 405) / 3.25)), cm = Math.round((h - 405) * 100), ruhig = Math.abs(cm) < 10;
+      return {p: (2.3 + 4 * hw) / 6.3 * 100, normal: 2.3 / 6.3 * 100, voll: ZW("100 % = randvoll", "100 % = színültig"),
+        text: ruhig ? ZW("Normalstand. Der Rest bleibt absichtlich frei, um Hochwasser aufzufangen.", "Normál vízszint. A többi szándékosan üres, hogy felfogja az árvizet.")
+          : cm < 0 ? ZW(`${-cm} cm unter dem Normalstand.`, `${-cm} cm-rel a normál vízszint alatt.`)
+          : ZW(`Fängt Hochwasser auf: ${Math.round(hw * 100)} % des Hochwasserraums sind belegt.`, `Árvizet fog fel: a tározótér ${Math.round(hw * 100)} %-a foglalt.`),
+        sub: ruhig ? ZW("Hochwasserraum: 4 von 6,3 Mio. m³.", "Árvízi tározótér: 4 / 6,3 millió m³.") : cm > 0 ? ZW(`${cm} cm über dem Normalstand, voll bei +325 cm.`, `${cm} cm-rel a normál vízszint felett, tele: +325 cm.`) : ""}; },
+    unit: "cm", yF: v => nf(v, 0), info: ZW("Wasserspiegel in cm über dem Normalstand (Dauerstau 405,00 m ü. NN). Randvoll ist der See bei +325 cm.", "Vízszint cm-ben a normál szint (405,00 m tszf.) felett. A tó +325 cm-nél van színültig.")
   }
 };
-function pRow(s, nr) {
+function speicherVorher(s, tage) {   // Füllung vor n Tagen aus dem eigenen Archiv
+  const d = addDays(dayKey(new Date()), -tage), r = (ARC.pegelTage || []).find(x => String(x.id) === s.id && x.datum === d);
+  return r && r.mittel != null ? SPEICHER[s.id].stand(+r.mittel).p : null;
+}
+function speicherRow(s) {
+  const z = SPEICHER[s.id].stand(s.level), n = z.normal, p = Math.round(z.p), v = [7, 30].map(t => [t, speicherVorher(s, t)]).filter(x => x[1] != null);
+  const frueher = n == null && v.length ? `<small>${v.map(([t, x]) => ZW(`vor ${t} Tagen ${Math.round(x)} %`, `${t} napja ${Math.round(x)} %`)).join(" · ")}</small>` : "";
+  const name = esc(s.name.replace(/ Seepegel$/, "")), d = PEGEL_KM_S(s);
+  return `<div class="pg pgx spk" role="button" tabindex="0" data-id="${esc(s.id)}" aria-expanded="false"><div class="nm"><b>${name}</b><small>${d != null ? Math.round(d) + " km" : ""}</small></div>
+    <div class="pv"><b>${ZW("ca.", "kb.")} ${p} %</b><span class="pt">${ZW("voll", "tele")}</span></div>
+    <div class="fb"><div class="fb-b">${n != null ? `<i class="hw" style="width:${z.p.toFixed(1)}%"></i>` : ""}<i style="width:${Math.min(z.p, n != null && z.p - n > 1 ? n : 100).toFixed(1)}%"></i></div>
+      <div class="fb-s"><span>${ZW("leer", "üres")}</span><span>${z.voll}</span></div><p>${z.text}${z.sub ? `<small>${z.sub}</small>` : ""}${frueher}</p></div></div>`;
+}
+const PEGEL_KM_S = s => { const l = pLage(s); return l ? km(ORT.lat, ORT.lon, l.lat, l.lon) : null; };
+/* Flusspegel einordnen: Wort und Farbe statt nur cm. Maßstab ist der Weg vom tiefsten Stand im eigenen Archiv bis zur Meldestufe 1
+   (Ungarn: Alarmstufe I). Ohne Stufe gilt der höchste Stand im Archiv; dort wird nie "hoch" behauptet, und Schwankungen unter 30 cm
+   gelten als unauffällig. Langjährige Mittelwasserwerte liegen nicht vor. */
+const LAGEN = {niedrig: ["#5b9be0", "niedrig", "alacsony"], normal: ["#3f9d6b", "unauffällig", "nyugodt"], erhoeht: ["#b08a1e", "erhöht", "emelkedett"],
+  hoch: ["#e07b1f", "hoch", "magas"], stufe: ["#d9473b", "", ""]};
+const pegelArchiv = s => ((s.hu ? ARC.pegelTageHU : ARC.pegelTage) || []).filter(x => String(x.id) === s.id && x.mittel != null);
+function flussLage(s) {
+  if (s.level == null || SPEICHER[s.id]) return null;
+  const A = pegelArchiv(s), ms = (s.hu ? s.ms : ARC.ms?.[s.id]) || {}, m1 = ms["1"] ?? null, stufe = s.stage > 0 ? Math.min(4, s.stage) : 0;
+  if (!stufe && A.length < 20) return null;            // zu wenig Vergleich: nur den Messwert zeigen
+  const lo = Math.min(s.level, ...A.map(x => +x.min)), hi = Math.max(s.level, ...A.map(x => +x.max)), oben = m1 ?? hi;
+  const p = Math.max(0, Math.min(1, (s.level - lo) / Math.max(1, oben - lo)));
+  const k = stufe ? "stufe" : m1 == null && hi - lo < 30 ? "normal" : p < .1 ? "niedrig" : p < (m1 == null ? .75 : .6) ? "normal" : p < .85 || m1 == null ? "erhoeht" : "hoch";
+  const wort = stufe ? `${s.hu ? TR("Alarmstufe") : ZW("Meldestufe", "jelzőszint")} ${stufe}` : ZW(LAGEN[k][1], LAGEN[k][2]);
+  const naechste = stufe ? ms[String(stufe + 1)] : m1, name = `${s.hu ? TR("Alarmstufe") : ZW("Meldestufe", "jelzőszint")} ${stufe + 1}`;
+  const bis = naechste != null && naechste > s.level ? ZW(`Noch ${Math.round(naechste - s.level)} cm bis ${name}.`, `Még ${Math.round(naechste - s.level)} cm (${stufe + 1}. ${s.hu ? "készültségi fok" : "jelzőszint"}).`) : "";
+  return {k, wort, farbe: LAGEN[k][0], p: stufe ? 1 : p, bis, seit: A[0]?.datum,
+    links: ZW(`tiefster Stand ${Math.round(lo)} cm`, `legalacsonyabb ${Math.round(lo)} cm`),
+    rechts: m1 != null ? `${s.hu ? TR("Alarmstufe") : ZW("Meldestufe", "jelzőszint")} 1: ${m1} cm` : ZW(`höchster Stand ${Math.round(hi)} cm`, `legmagasabb ${Math.round(hi)} cm`)};
+}
+function pegelHinweis(s) {   // eine Zeile unter der Karte: womit verglichen wird
+  const d = s && pegelArchiv(s)[0]?.datum; if (!d) return "";
+  const t = d.split("-");
+  return `<div class="unit">${s.hu
+    ? ZW(`„Unauffällig“ = deutlich unter Alarmstufe 1. Ohne Alarmstufe zählt der höchste Stand seit ${t[2]}.${t[1]}.${t[0]}.`, `„Nyugodt” = jóval az 1. készültségi fok alatt. Ahol nincs ilyen fok, ott a ${t.join(".")}. óta mért legmagasabb vízállás számít.`)
+    : ZW(`„Unauffällig“ = deutlich unter Meldestufe 1. Ohne Meldestufe zählt der höchste Stand seit ${t[2]}.${t[1]}.${t[0]}.`, `„Nyugodt” = jóval az 1. jelzőszint alatt. Ahol nincs jelzőszint, ott a ${t.join(".")}. óta mért legmagasabb vízállás számít.`)}</div>`;
+}
+function pRow(s, nr, kompakt) {
+  if (SPEICHER[s.id] && s.level != null) return speicherRow(s);
   const tr = pTrend(s);
-  const tt = tr && Math.abs(tr.d) >= 2 ? `<span class="pt ${tr.d > 0 ? "up" : "dn"}">${tr.d > 0 ? "▲" : "▼"} ${tr.d > 0 ? "+" : ""}${Math.round(tr.d)} cm/${Math.round(tr.hrs)} h</span>` : `<span class="pt">${TR("gleich")}</span>`;
-  const ms = s.stage > 0 ? `<span class="ms ms${Math.min(4, s.stage)}">MS ${s.stage}</span>` : "";
-  const name = esc(s.name);
-  return `<div class="pg pgx" role="button" tabindex="0" data-id="${esc(s.id)}" aria-expanded="false"><div class="nm"><b>${nr ? `<span class="nr">${nr}</span>` : ""}${name} ${ms}</b><small>${PEGEL_KM[s.id] != null ? Math.round(PEGEL_KM[s.id]) + " km · " : ""}${SPEICHER[s.id] && s.level != null ? SPEICHER[s.id].zeile(s.level, SPEICHER[s.id].wert(s.level)).sub : esc(s.river) + (s.flow != null ? " · " + f1(s.flow) + " m³/s" : "") + (s.hint ? " · " + esc(s.hint) : "")}</small></div>
-    <div class="pv">${SPEICHER[s.id] && s.level != null ? (z => `<b>${z.big}</b><span class="pt">${z.lbl}</span>`)(SPEICHER[s.id].zeile(s.level, SPEICHER[s.id].wert(s.level)))
-      : /see|talsperre/i.test(s.name + s.river) && s.level > 100
-      ? `<b>${s.level.toLocaleString(LOC,{minimumFractionDigits:2,maximumFractionDigits:2})}</b> ${ZW("m ü. NN", "m tszf.")}`
-      : s.level != null ? `<b>${Math.round(s.level)}</b> cm${tt}` : `<b>${f1(s.flow)}</b> m³/s`}</div></div>`;
+  return flussZeile(s, nr, `${PEGEL_KM[s.id] != null ? Math.round(PEGEL_KM[s.id]) + " km · " : ""}${esc(s.river) + (s.flow != null ? " · " + f1(s.flow) + " m³/s" : "") + (s.hint ? " · " + esc(s.hint) : "")}`, tr?.d, tr?.hrs, kompakt);
+}
+function flussZeile(s, nr, info, d, std, kompakt) {
+  const L_ = flussLage(s), ruhig = d != null && Math.abs(d) < 2, cm = Math.abs(Math.round(d ?? 0)), h = Math.round(std ?? 0);
+  const pfeil = d == null || ruhig ? "" : ` <span class="${d > 0 ? "up" : "dn"}">${d > 0 ? "▲" : "▼"}${cm}</span>`;
+  const trend = d == null ? "" : ruhig ? ZW("Gleichbleibend.", "Változatlan.") : d > 0 ? ZW(`Steigt: +${cm} cm in ${h} h.`, `Emelkedik: +${cm} cm, ${h} óra alatt.`) : ZW(`Fällt: −${cm} cm in ${h} h.`, `Süllyed: −${cm} cm, ${h} óra alatt.`);
+  const balken = L_ && !kompakt ? `<div class="fb"><div class="fb-b"><i style="width:${Math.max(2, L_.p * 100).toFixed(1)}%;background:${L_.farbe}"></i></div>
+      <div class="fb-s"><span>${L_.links}</span><span>${L_.rechts}</span></div><p>${[trend, L_.bis].filter(Boolean).join(" ")}</p></div>` : "";
+  return `<div class="pg pgx${balken ? " spk" : ""}" role="button" tabindex="0" data-id="${esc(s.id)}" aria-expanded="false"><div class="nm"><b>${nr ? `<span class="nr">${nr}</span>` : ""}${esc(s.name)}</b><small>${info}</small></div>
+    <div class="pv">${L_ ? `<b class="lage" style="--lc:${L_.farbe}">${L_.wort}</b><span class="pt">${Math.round(s.level)} cm${balken ? "" : pfeil}</span>`
+      : s.level != null ? `<b>${Math.round(s.level)}</b> cm<span class="pt">${pfeil || TR("gleich")}</span>` : `<b>${f1(s.flow)}</b> m³/s`}</div>${balken}</div>`;
 }
 /* Verlauf je Pegel: Zeile antippen, Diagramm klappt darunter auf */
 const PGV = {range: "7", std: {}};
 function pgOpen(row) {
   const was = row.getAttribute("aria-expanded") === "true";
-  document.querySelectorAll(".pg-vl").forEach(x => { kartenWeg(x); x.remove(); });
+  document.querySelectorAll(".pg-vl").forEach(x => x.remove());
   document.querySelectorAll(".pgx").forEach(r => r.setAttribute("aria-expanded", "false"));
   if (was) return;
   const s = (window.PEGEL_DATA?.stations || []).find(x => x.id === row.dataset.id); if (!s) return;
   row.setAttribute("aria-expanded", "true");
   const box = document.createElement("div"); box.className = "pg-vl"; box.dataset.id = s.id;
-  const lg = ARC.pegelLage?.[s.id];
-  box.innerHTML = `<div class="vl-body"></div>` + (lg ? `<div class="subh">${TR("Lage")}</div><div class="minimap"></div><a class="maplink" href="${kartenUrl(lg.lat, lg.lon, s.name)}" target="_blank" rel="noopener">${TR("In Karten-App öffnen ↗")}</a>` : "");
+  const lg = pLage(s);
+  box.innerHTML = `<div class="vl-body"></div>` + (lg ? `${karteLink("pegel", s.id, {...lg, name: s.name})}<a class="maplink" href="${kartenUrl(lg.lat, lg.lon, s.name)}" target="_blank" rel="noopener">${TR("In Karten-App öffnen ↗")}</a>` : "");
   row.after(box); pgVerlauf(box.querySelector(".vl-body"), s);
-  if (lg) miniKarte(box.querySelector(".minimap"), lg.lat, lg.lon, s.name, s.stage > 0 ? "#e88a2e" : "#4f86c6");
 }
-async function pegelStunden(id) {   // eigenes Archiv (Monatsdateien) + aktuelle Werte aus pegel.json
+function pLage(s) { return s.lat != null ? {lat: s.lat, lon: s.lon} : ARC.pegelLage?.[s.id]; }
+async function pegelStunden(id) {   // eigenes Archiv (Monatsdateien; Ungarn: pegel-hu/) + aktuelle Werte aus pegel.json bzw. hu.json
   const now = new Date(), mons = [dayKey(now).slice(0, 7), dayKey(new Date(now - 8 * 864e5)).slice(0, 7)];
   await Promise.all([...new Set(mons)].map(async m => {
     if (PGV.std[m]) return;
-    try { PGV.std[m] = parseCsv(await fetchText(ARCHIV + `pegel/${m}.csv`)); } catch { PGV.std[m] = []; }
+    try { PGV.std[m] = parseCsv(await fetchText(ARCHIV + `${HU ? "pegel-hu" : "pegel"}/${m}.csv`)); } catch { PGV.std[m] = []; }
   }));
   const map = new Map(), grenze = Date.now() - 7 * 864e5;
   for (const m of new Set(mons)) for (const r of PGV.std[m]) if (String(r.id) === id) map.set(r.zeit.slice(0, 16), r.stand_cm);
@@ -1487,15 +1558,19 @@ async function pegelStunden(id) {   // eigenes Archiv (Monatsdateien) + aktuelle
   return [...map].map(([t, v]) => ({t: new Date(t + "Z"), v})).filter(p => p.v != null && +p.t >= grenze).sort((a, b) => a.t - b.t);
 }
 async function pgVerlauf(box, s) {
-  const range = PGV.range, see = /see|talsperre/i.test(s.name + s.river) && s.level > 100;
+  const range = PGV.range, see = /see|talsperre/i.test(s.river) && s.level > 300;
   const seg = `<div class="seg">${[["7", "7 Tage"], ["30", "30 Tage"], ["365", "1 Jahr"]].map(([k, t]) => `<button type="button" data-r="${k}" aria-pressed="${range === k}">${TR(t)}</button>`).join("")}</div>`;
   const SP = SPEICHER[s.id], tf = SP ? SP.wert : (v => v);
-  const ms = ARC.ms?.[s.id] || {}, unit = SP ? SP.unit : see ? "m" : "cm", yF = SP ? SP.yF : (v => see ? nf(v, 2) : nf(v, 0));
-  const foot = ZW(`<div class="note">${SP ? SP.info + " " : ""}Eigenes Archiv aus den Werten des Hochwassernachrichtendienstes Bayern, gesammelt seit 26.10.2026.${s.url ? ` <a href="${esc(s.url)}" target="_blank" rel="noopener">Pegel beim HND ansehen ↗</a>` : ""}</div>`, `<div class="note">${SP ? SP.info + " " : ""}Saját archívum a bajor árvízjelző szolgálat (HND) adataiból, gyűjtve 2026.10.26. óta.${s.url ? ` <a href="${esc(s.url)}" target="_blank" rel="noopener">Vízmérce a HND oldalán ↗</a>` : ""}</div>`);
+  const ms = (s.hu ? s.ms : ARC.ms?.[s.id]) || {}, unit = SP ? SP.unit : see ? "m" : "cm", yF = SP ? SP.yF : (v => see ? nf(v, 2) : nf(v, 0));
+  const nahAlarm = s.hu && ms["1"] && s.level != null && ms["1"] - s.level <= 150;
+  const alarmTxt = !s.hu || !ms["1"] || s.level == null ? ["", ""] : nahAlarm ? [` Gelbe Linie = Alarmstufe I (${ms["1"]} cm).`, ` Sárga vonal = I. fokú készültség (${ms["1"]} cm).`]
+    : [` Alarmstufe I bei ${ms["1"]} cm, derzeit ${Math.round(ms["1"] - s.level)} cm darunter.`, ` I. fokú készültség ${ms["1"]} cm-nél, jelenleg ${Math.round(ms["1"] - s.level)} cm-rel alatta.`];
+  const foot = s.hu ? ZW(`<div class="note">Stundenwerte von vizugy.hu, Morgen- und Abendwerte von hydroinfo.hu (beide OVF), im eigenen Archiv gesammelt seit 23.11.2026; 30 Tage und 1 Jahr füllen sich Tag für Tag.${alarmTxt[0]} <a href="${esc(s.url)}" target="_blank" rel="noopener">Pegel bei ${s.guid ? "vizugy.hu" : "hydroinfo.hu"} ansehen ↗</a></div>`,
+      `<div class="note">Órás értékek: vizugy.hu, reggeli és esti értékek: hydroinfo.hu (mindkettő OVF), saját archívumban gyűjtve 2026.11.23. óta; a 30 napos és az 1 éves nézet napról napra bővül.${alarmTxt[1]} <a href="${esc(s.url)}" target="_blank" rel="noopener">Vízmérce a ${s.guid ? "vizugy.hu" : "hydroinfo.hu"} oldalán ↗</a></div>`) : ZW(`<div class="note">${SP ? SP.info + " " : ""}Eigenes Archiv aus den Werten des Hochwassernachrichtendienstes Bayern, gesammelt seit 26.10.2026.${s.url ? ` <a href="${esc(s.url)}" target="_blank" rel="noopener">Pegel beim HND ansehen ↗</a>` : ""}</div>`, `<div class="note">${SP ? SP.info + " " : ""}Saját archívum a bajor árvízjelző szolgálat (HND) adataiból, gyűjtve 2026.10.26. óta.${s.url ? ` <a href="${esc(s.url)}" target="_blank" rel="noopener">Vízmérce a HND oldalán ↗</a>` : ""}</div>`);
   if (s.level == null) { box.innerHTML = ZW(`<div class="note">An diesem Pegel wird nur der Abfluss gemeldet, kein Wasserstand.</div>`, `<div class="note">Ennél a vízmércénél csak a vízhozamot jelentik, vízállást nem.</div>`) + foot; return; }
   const hl = [];
   if (!see && ms.MW) hl.push({type: "hline", v: ms.MW, color: "rgba(238,243,251,.5)", label: "Mittelwasser"});
-  if (!see && ms["1"]) hl.push({type: "hline", v: ms["1"], color: "#f2cd4b", label: ZW("Meldestufe 1", "1. jelzőszint")});
+  if (!see && ms["1"] && (!s.hu || nahAlarm)) hl.push({type: "hline", v: ms["1"], color: "#f2cd4b", label: s.hu ? ZW("Alarmstufe I", "I. fokú készültség") : ZW("Meldestufe 1", "1. jelzőszint")});
   box.innerHTML = seg + '<div class="load">Lade Verlauf …</div>';
   if (range === "7") {
     const pts = await pegelStunden(s.id);
@@ -1507,12 +1582,12 @@ async function pgVerlauf(box, s) {
     box.innerHTML = seg + ZW(`<p class="rb-sum">jetzt ${yF(vals.at(-1))} ${unit} · Spanne ${yF(mn)} – ${yF(mx)} ${unit}${ms.MW && !see ? ` · Mittelwasser ${ms.MW} cm` : ""}</p><div class="rbc"></div>`, `<p class="rb-sum">most ${yF(vals.at(-1))} ${unit} · tartomány ${yF(mn)} – ${yF(mx)} ${unit}${ms.MW && !see ? ` · középvíz ${ms.MW} cm` : ""}</p><div class="rbc"></div>`) + foot;
     const step = Math.max(1, Math.round(n / Math.max(1, span) * (span > 3 ? 2 : 1)));
     drawChart(box.querySelector(".rbc"), {n, h: 160, aria: `Wasserstand ${s.name}`, fromZero: false, yFmt: yF,
-      xLabel: i => { const k = n - 1 - i; return k === 0 ? "jetzt" : (k % step === 0 && i > n * 0.08 && k > n * 0.12 ? tag(pts[i].t).replace(/\.$/, "") : null); },
+      xLabel: i => { const k = n - 1 - i; return k === 0 ? ZW("jetzt", "most") : (k % step === 0 && i > n * 0.08 && k > n * 0.12 ? tag(pts[i].t).replace(/\.$/, "") : null); },
       layers: [{type: "line", vals, color: "#6fb7ff", width: 1.8, dots: n < 12}, ...hl],
       tip: i => `<b>${tag(pts[i].t)} ${hhmm(pts[i].t)}</b><span class="tt" style="color:#6fb7ff">${yF(vals[i])} ${unit}</span>`});
     return;
   }
-  const P = ARC.pegelTage || [], today = dayKey(new Date()), dates = [];
+  const P = (s.hu ? ARC.pegelTageHU : ARC.pegelTage) || [], today = dayKey(new Date()), dates = [];
   for (let i = +range - 1; i >= 0; i--) dates.push(addDays(today, -i));
   const m = new Map(P.filter(r => String(r.id) === s.id).map(r => [r.datum, r]));
   const rows = dates.map(d => { const r = m.get(d); return r ? {...r, mittel: tf(r.mittel), min: tf(r.min), max: tf(r.max)} : null; }), ok = rows.filter(Boolean);
@@ -1542,11 +1617,10 @@ let PEGEL_KM = {};
 function rollRows(list, start) {
   return list.map((x, i) => {
     const s = x.s, tr = pTrend(s);
-    const val = SPEICHER[s.id] && s.level != null ? SPEICHER[s.id].zeile(s.level, SPEICHER[s.id].wert(s.level)).big
+    const val = SPEICHER[s.id] && s.level != null ? `${ZW("ca.", "kb.")} ${Math.round(SPEICHER[s.id].stand(s.level).p)} %`
       : s.level != null ? `${Math.round(s.level)}<small> cm</small>` : `${f1(s.flow)}<small> m³/s</small>`;
     const t = tr && Math.abs(tr.d) >= 2 ? `<em class="${tr.d > 0 ? "up" : "dn"}">${tr.d > 0 ? "▲" : "▼"}${Math.abs(Math.round(tr.d))}</em>` : "<em></em>";
-    const ms = s.stage > 0 ? ` <span class="ms ms${Math.min(4, s.stage)}">MS ${s.stage}</span>` : "";
-    return `<div class="rr" data-id="${esc(s.id)}"><span class="rk">${start + i}</span><span class="rn"><b>${esc(s.name)}</b>${ms}<small>${esc(s.river)} · ${Math.round(x.d)} km</small></span><span class="rv">${val}</span>${t}</div>`;
+    return `<div class="rr" data-id="${esc(s.id)}"><span class="rk">${start + i}</span><span class="rn"><b>${esc(s.name)}</b><small>${(l => l ? `<span class="lage" style="--lc:${l.farbe}">${l.wort}</span> · ` : "")(flussLage(s))}${esc(s.river)} · ${Math.round(x.d)} km</small></span><span class="rv">${val}</span>${t}</div>`;
   }).join("");
 }
 
@@ -1625,7 +1699,7 @@ async function loadPegel() {
   const LG = ARC.pegelLage || {};
   // Seen und Trinkwasserspeicher immer oben, in eigener kleiner Rubrik
   const seen = st.filter(s => SPEICHER[s.id]);
-  const seenBlock = seen.length ? `<div class="grp"><div class="grp-h">${ZW("Seen und Speicher", "Tavak és tározók")}</div>${seen.map((s, i) => pRow(s, "S" + (i + 1))).join("")}</div>` : "";
+  const seenBlock = seen.length ? `<div class="grp"><div class="grp-h">${ZW("Seen und Speicher", "Tavak és tározók")}</div>${seen.map(s => pRow(s)).join("")}</div>` : "";
   const mitLage = st.filter(s => LG[s.id] && !SPEICHER[s.id]).map(s => ({s, d: km(ORT.lat, ORT.lon, LG[s.id].lat, LG[s.id].lon)})).sort((a, b) => a.d - b.d);
   let mid;
   if (mitLage.length >= 3) {
@@ -1633,20 +1707,18 @@ async function loadPegel() {
     PEGEL_KM = Object.fromEntries(mitLage.map(x => [x.s.id, x.d]));
     mid = `<div class="grp"><div class="grp-h">${ZW("Flusspegel", "Folyami vízmércék")} <small>${TR("nach Entfernung zu {0}", esc(ORT.name))}</small></div>` + near.map((x, i) => pRow(x.s, i + 1)).join("")
       + (rest.length ? `<div class="roll" id="pg-roll" data-auto="${rest.length > 4 ? 1 : 0}"><div class="roll-in">${rollRows(rest, 4)}${rest.length > 4 ? rollRows(rest, 4) : ""}</div></div>`
-        + `<details class="pall"><summary>${ZW(`Alle ${rest.length} weiteren Pegel als Liste`, `További ${rest.length} vízmérce listája`)}</summary>${rest.map((x, i) => pRow(x.s, i + 4)).join("")}</details>` : "") + `</div>`;
+        + `<details class="pall"><summary>${ZW(`Alle ${rest.length} weiteren Pegel als Liste`, `További ${rest.length} vízmérce listája`)}</summary>${rest.map((x, i) => pRow(x.s, i + 4, true)).join("")}</details>` : "") + `</div>`;
     
   } else {
     PEGEL_KM = {};
-    mid = `<div class="subh">${ZW("Für", "Ehhez:")} ${esc(ORT.name)}</div>` + key.map(pRow).join("")
-      + `<details class="pall"><summary>${ZW(`Alle ${st.length} Pegel der Region`, `A régió mind a(z) ${st.length} vízmércéje`)}</summary>${order.map(r => `<div class="subh">${esc(r)}</div>` + groups[r].map(pRow).join("")).join("")}</details>`;
+    mid = `<div class="subh">${ZW("Für", "Ehhez:")} ${esc(ORT.name)}</div>` + key.map((s, i) => pRow(s, i + 1)).join("")
+      + `<details class="pall"><summary>${ZW(`Alle ${st.length} Pegel der Region`, `A régió mind a(z) ${st.length} vízmércéje`)}</summary>${order.map(r => `<div class="subh">${esc(r)}</div>` + groups[r].map(s => pRow(s, 0, true)).join("")).join("")}</details>`;
     
   }
-  kartenWeg($("pegel"));
-  $("pegel").innerHTML = banner + regenBlock() + (Object.keys(LG).length ? ansichtSchalter("pegel") : "") + `<div class="lv">` + seenBlock + mid + `</div>`
-    + `<div class="kv" hidden><div class="bigmap"></div><div class="legend"><span><i style="background:#4f86c6"></i>${TR("normal")}</span><span><i style="background:#c98a2b"></i>${ZW("steigt ab 5 cm", "5 cm-től emelkedik")}</span><span><i style="background:#e88a2e"></i>${ZW("Meldestufe", "jelzőszint")}</span><span><i style="background:#3c7d8f"></i>${ZW("See/Speicher", "tó/tározó")}</span></div></div>`
+  $("pegel").innerHTML = banner + regenBlock() + seenBlock + mid + (Object.keys(LG).length ? karteLink("pegel") : "") + pegelHinweis(st.find(s => !SPEICHER[s.id] && pegelArchiv(s).length))
     + ZW(`<div class="unit">Stand ${hhmm(new Date(data.updated))}${UHR}${age > 120 ? " · älter als 2 Stunden" : ""} · Quelle: Hochwassernachrichtendienst Bayern · Pegel antippen für den Verlauf</div>`, `<div class="unit">Frissítve ${hhmm(new Date(data.updated))}${age > 120 ? " · 2 óránál régebbi" : ""} · Forrás: bajor árvízjelző szolgálat (HND) · koppintson a vízmércére az idősorért</div>`);
   initRoll($("pg-roll"));
-  ansichtAnwenden("pegel");
+  karteNeu("pegel");
 }
 function spark(pts, name) {
   const W = 320, H = 70, L = 4, R = 4, T = 8, B = 16;
@@ -2353,7 +2425,7 @@ function odlSkala(v) {
 const ODLV = {open: null, range: "7", sonden: {}};
 function odlEinordnung() {}   // Einordnung steckt jetzt im aufgeklappten Bereich
 function odlOpen(kenn, keep) {
-  document.querySelectorAll(".odl-vl").forEach(x => { kartenWeg(x); x.remove(); });
+  document.querySelectorAll(".odl-vl").forEach(x => x.remove());
   document.querySelectorAll(".odx").forEach(r => r.setAttribute("aria-expanded", "false"));
   if (!keep && ODLV.open === kenn) { ODLV.open = null; odlEinordnung(); return; }
   const row = [...document.querySelectorAll(".odx")].find(r => r.dataset.kenn === kenn), s = ODLV.sonden[kenn];
@@ -2361,9 +2433,8 @@ function odlOpen(kenn, keep) {
   ODLV.open = kenn; row.setAttribute("aria-expanded", "true"); odlEinordnung();
   const box = document.createElement("div"); box.className = "odl-vl";
   box.innerHTML = `<div class="vl-body"></div>` + (s.wert != null ? `<div class="vl-skala"><div class="subh">Einordnung: ${fmt3(s.wert)} µSv/h</div>${odlSkala(s.wert)}</div>` : "")
-    + (s.lat != null ? `<div class="subh">${TR("Lage")}</div><div class="minimap"></div><a class="maplink" href="${kartenUrl(s.lat, s.lon, s.name)}" target="_blank" rel="noopener">${TR("In Karten-App öffnen ↗")}</a>` : "");
+    + (s.lat != null ? `${karteLink("odl", s.kenn, s)}<a class="maplink" href="${kartenUrl(s.lat, s.lon, s.name)}" target="_blank" rel="noopener">${TR("In Karten-App öffnen ↗")}</a>` : "");
   row.after(box); odlVerlauf(box.querySelector(".vl-body"), s);
-  if (s.lat != null) miniKarte(box.querySelector(".minimap"), s.lat, s.lon, s.name, odlFarbe(s));
 }
 async function odlVerlauf(box, s) {
   const seg = `<div class="seg">${[["7", "7 Tage"], ["30", "30 Tage"], ["365", "1 Jahr"]].map(([k, t]) => `<button type="button" data-r="${k}" aria-pressed="${ODLV.range === k}">${TR(t)}</button>`).join("")}</div>`;
@@ -2441,19 +2512,18 @@ async function loadODLOrt(force) {
   };
   const fest = alle.slice(0, 3), rest = alle.slice(3);
   const rows = rest.map((s, i) => rollRow(s, i + 4)).join("");
-  kartenWeg($("odl"));
-  $("odl").innerHTML = (z ? `<div class="odl-z ${z.k}"><b>${z.t}</b> ${z.d}</div>` : "") + ansichtSchalter("odl") + `<div class="lv">`
+  $("odl").innerHTML = (z ? `<div class="odl-z ${z.k}"><b>${z.t}</b> ${z.d}</div>` : "")
     + `<div class="unit odl-head">${ZW(`µSv/h, Stundenwert bis ${hhmm(new Date(near[0].ende))}${UHR} · % = Abweichung vom Wochenmittel · antippen für Verlauf`, `µSv/h, órás érték ${hhmm(new Date(near[0].ende))}-ig · % = eltérés a heti átlagtól · koppintson az idősorért`)}</div>`
     + `<div class="grp"><div class="grp-h">${ZW("Messsonden DE und CZ", "Mérőszondák DE és CZ")} <small>${TR("nach Entfernung zu {0}", esc(ORT.name))}</small></div>` + fest.map((s, i) => row(s, i + 1)).join("")
     + (rest.length ? `<div class="roll roll3" id="odl-roll" data-auto="${rest.length > 3 ? 1 : 0}"><div class="roll-in">${rows}${rest.length > 3 ? rows : ""}</div></div>`
       + `<details class="pall" id="odl-all"><summary>${ZW(`Alle ${rest.length} weiteren Sonden als Liste`, `További ${rest.length} szonda listája`)}</summary>${rest.map((s, i) => row(s, i + 4)).join("")}</details>` : "") + `</div>`
-    + `</div><div class="kv" hidden><div class="bigmap"></div><div class="legend"><span><i style="background:#3f9d6b"></i>${ZW("natürlich", "természetes")}</span><span><i style="background:#c9a227"></i>${ZW("über 1,5 × Wochenmittel (meist Regen)", "a heti átlag 1,5-szerese felett (többnyire eső)")}</span><span><i style="background:#d9473b"></i>${ZW("auffällig", "feltűnő")}</span></div></div>`;
+    + karteLink("odl");
   ODLV.erste = near[0].kenn;
   $("odl-spark").innerHTML = "";
   $("odl-cz").innerHTML = cz.length ? ZW('<div class="note">Tschechische Werte: Frühwarnnetz SÚRO, eigene Aufzeichnung seit 29.10.2026.</div>', '<div class="note">Cseh értékek: SÚRO korai figyelmeztető hálózat, saját rögzítés 2026.10.29. óta.</div>')
     : ZW('<div class="note">Tschechische Werte gerade nicht abrufbar.</div>', '<div class="note">A cseh értékek most nem érhetők el.</div>');
   initRoll($("odl-roll"));
-  ansichtAnwenden("odl");
+  karteNeu("odl");
   odlEinordnung();
   if (ODLV.open && ODLV.sonden[ODLV.open] && document.querySelector(`.odx[data-kenn="${ODLV.open}"]`)) odlOpen(ODLV.open, true); else ODLV.open = null;
 }
@@ -2828,6 +2898,8 @@ async function loadStationsHU() {
       min: tv(x.min, x.min_at), max: tv(x.max, x.max_at), min24: tv(x.min24, x.min24_at), max24: tv(x.max24, x.max24_at),
       stunden: x.t_stunden || [], vis: x.sicht ?? null, rh: x.rh ?? null}))
     .filter(x => x.dist <= RADIUS / 1000);
+  renderWind(huStationen().filter(x => x.wind != null && now - Date.parse(x.at) < 3 * 36e5).map(x => ({name: x.name, land: "HU", hoehe: x.hoehe, lat: x.lat, lon: x.lon,
+    dist: km(ORT.lat, ORT.lon, x.lat, x.lon), wind: {v: x.wind, d: x.wdir, g: x.boe, at: new Date(x.at)}})), []);
   if (!ok.length) throw new Error(HUDATA ? "keine Stationen" : "hu.json fehlt");
   renderStationen(ok);
 }
@@ -2838,16 +2910,11 @@ async function loadRadarHU() {
   if (!past.length) throw new Error("keine Radarbilder");
   const map = radarMap();
   if (!map) throw new Error("Karte nicht geladen");
-  if (!RAD.hu) { map.setView([ORT.lat, ORT.lon], 8); RAD.hu = true; } else map.setView([ORT.lat, ORT.lon], map.getZoom());
-  (RAD.layers || []).forEach(l => l.remove());
+  RAD.g.clearLayers();
   // freie RainViewer-Kacheln: höchstens Zoomstufe 7, Farbschema 2, geglättet
-  RAD.layers = past.map(f => L.tileLayer(`${j.host}${f.path}/256/{z}/{x}/{y}/2/1_1.png`, {opacity: 0, maxNativeZoom: 7, maxZoom: 13, zIndex: 5}).addTo(map));
+  RAD.layers = past.map(f => L.tileLayer(`${j.host}${f.path}/256/{z}/{x}/{y}/2/1_1.png`, {opacity: 0, maxNativeZoom: 7, maxZoom: 13, zIndex: 5}).addTo(RAD.g));
   RAD.frames = past.map(f => ({t: new Date(f.time * 1000)}));
   RAD.iNow = RAD.frames.length - 1;
-  if (RAD.marker) RAD.marker.remove();
-  RAD.marker = L.circleMarker([ORT.lat, ORT.lon], {radius:6, color:"#0c1426", weight:2, fillColor:"#ffffff", fillOpacity:1})
-    .bindTooltip(ORT.name, {permanent:true, direction:"right", className:"maplabel"}).addTo(map);
-  setTimeout(() => map.invalidateSize(), 50);
   $("rad-slider").max = RAD.frames.length - 1;
   showFrame(RAD.iNow);
   $("rad-sum").innerHTML = radSumHU();
@@ -2943,10 +3010,11 @@ async function loadWarningsAT() {
       return `<div class="warn ${stufe[w.warnstufeid] || "moderate"}"><b>${esc(ZW(`${f[0]} Warnung: ${art[0]}`, `${f[1]} figyelmeztetés: ${art[1]}`))}</b><small>${fmt(t(w.begin))} – ${fmt(t(w.end))}${w.text ? " · " + esc(w.text) : ""}</small></div>`;
     }).join("") : ok(TR("Keine Warnungen für {0}.", esc(ORT.name)))) + link;
 }
+let ODLHU = [];
 async function loadODLHU() {
   if (!HUDATA) await loadHU();
   const list = huStationen().filter(x => x.gamma != null)
-    .map(x => ({name: x.name, km: km(ORT.lat, ORT.lon, x.lat, x.lon), wert: x.gamma / 1000, mittel: x.gamma_mittel24 ? x.gamma_mittel24 / 1000 : null, at: x.at}))
+    .map(x => ({name: x.name, lat: x.lat, lon: x.lon, kenn: x.name, km: km(ORT.lat, ORT.lon, x.lat, x.lon), wert: x.gamma / 1000, mittel: x.gamma_mittel24 ? x.gamma_mittel24 / 1000 : null, at: x.at}))
     .filter(x => x.km <= 150).sort((a, b) => a.km - b.km);
   if (!list.length) { $("odl").innerHTML = `<div class="note">${TR("Keine Strahlungswerte in der Nähe.")}</div>`; return; }
   const row = (x, i) => {
@@ -2957,14 +3025,15 @@ async function loadODLHU() {
   const fest = list.slice(0, 3), rest = list.slice(3);
   $("odl").innerHTML = `<div class="unit odl-head">${TR("µSv/h, 10-Minuten-Mittel · % = Abweichung vom 24-Stunden-Mittel")}</div>`
     + `<div class="grp"><div class="grp-h">${TR("Messstellen nach Entfernung zu {0}", esc(ORT.name))}</div>` + fest.map((x, i) => row(x, i + 1)).join("")
-    + (rest.length ? `<details class="pall"><summary>${TR("Alle {0} weiteren Messstellen als Liste", rest.length)}</summary>${rest.map((x, i) => row(x, i + 4)).join("")}</details>` : "") + `</div>`;
+    + (rest.length ? `<details class="pall"><summary>${TR("Alle {0} weiteren Messstellen als Liste", rest.length)}</summary>${rest.map((x, i) => row(x, i + 4)).join("")}</details>` : "") + `</div>` + karteLink("odl");
+  ODLHU = list; karteNeu("odl");
   $("odl-cz").innerHTML = ""; $("odl-spark").innerHTML = ""; $("odl-skala").innerHTML = "";
 }
 /* Gewässer Ungarn: Pegel Donau, Balaton, Velencei-tó (OVF/hydroinfo über hu.json); Messung je Tag um 7 und 19 Uhr */
 const PEGEL_HAUPT = {budapest:"442027", csomad:"442026", veszprem:"442600", balatonfured:"442633", siofok:"442550", szekesfehervar:"442558"};
-function miniVerlauf(v) {   // kleiner Verlauf aus [Zeit, cm]
+function miniVerlauf(v) {   // kleiner Verlauf aus [Zeit UTC "YYYY-MM-DDTHH:MM", cm]
   if (!v || v.length < 2) return "";
-  const W = 320, H = 54, P = 6, ts = v.map(x => Date.parse(x[0] + ":00:00+01:00")), vs = v.map(x => x[1]);
+  const W = 320, H = 54, P = 6, ts = v.map(x => Date.parse(x[0].slice(0, 16) + ":00Z")), vs = v.map(x => x[1]);
   const lo = Math.min(...vs), hi = Math.max(...vs), sp = Math.max(4, hi - lo);
   const X = t => P + (t - ts[0]) / Math.max(1, ts.at(-1) - ts[0]) * (W - 2 * P), Y = c => P + (hi + sp * .15 - c) / (sp * 1.3) * (H - 2 * P);
   const d = "M" + v.map((x, i) => `${X(ts[i]).toFixed(1)},${Y(x[1]).toFixed(1)}`).join("L");
@@ -2972,28 +3041,51 @@ function miniVerlauf(v) {   // kleiner Verlauf aus [Zeit, cm]
   return `<div class="sp-h">${TR("Verlauf {0} Tage", Math.max(1, tage))} <span>${Math.round(lo)} – ${Math.round(hi)} cm</span></div>
     <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${TR("Wasserstand")}"><path d="${d}" fill="none" stroke="#6fb2ff" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg>`;
 }
+function huUtc(t) {   // "YYYY-MM-DDTHH" Ortszeit Budapest (hydroinfo, 7 und 19 Uhr) -> "YYYY-MM-DDTHH:MM" UTC
+  const d = new Date(t.slice(0, 13) + ":00:00Z"), P = {};
+  // Abstand Budapest–UTC über formatToParts (Datumsstrings wie "11/27/2026, 12:00 PM" parst Safari nicht zuverlässig)
+  new Intl.DateTimeFormat("en-GB", {timeZone: "Europe/Budapest", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false}).formatToParts(d).forEach(x => { P[x.type] = x.value; });
+  const off = Date.UTC(+P.year, +P.month - 1, +P.day, +P.hour % 24, +P.minute, +P.second) - +d;
+  return new Date(+d - off).toISOString().slice(0, 16);
+}
+function huPegelStation(g) {   // ungarischer Pegel im Format der bayerischen Pegel (Liste, Verlauf, Karte)
+  const hist = new Map();
+  for (const [t, v] of g.verlauf || []) if (v != null) hist.set(huUtc(t), v);
+  for (const [t, v] of g.stunden || []) if (v != null) hist.set(t.slice(0, 16), v);
+  const guid = HUDATA?.gewaesser?.vizugy?.[g.id];
+  return {id: g.id, name: TR(g.name), river: g.gewaesser, level: g.aktuell ?? g.stand, flow: g.abfluss ?? null, hu: true, guid,
+    stage: {gelb: 1, orange: 2, rot: 3, lila: 4}[g.stufeOk] || 0, ms: g.ms || {}, lat: g.lat, lon: g.lon, roh: g,
+    hist: [...hist].sort((a, b) => a[0] < b[0] ? -1 : 1).map(([t, v]) => [t + ":00+00:00", v]),
+    url: guid ? `https://www.vizugy.hu/?mapModule=OpGrafikon&AllomasVOA=${guid}&mapData=OrasIdosor` : "https://www.hydroinfo.hu/en/hidinfo/duna.html"};
+}
 async function loadPegelHU() {
   if (!HUDATA) await loadHU();
-  const all = (HUDATA?.gewaesser?.pegel || []).filter(g => g.stand != null);
+  const all = (HUDATA?.gewaesser?.pegel || []).filter(g => g.stand != null || g.aktuell != null);
   if (!all.length) throw new Error(TR("keine Pegelwerte"));
+  if (!ARC.pegelTageHU) await fetchText(ARCHIV + "pegel-hu-tage.csv").then(t => { ARC.pegelTageHU = parseCsv(t); }).catch(() => {});
   const stufen = new Set(all.map(g => g.stufe || ""));
-  const stufe = g => stufen.size > 1 && /gelb|orange|rot|lila/.test(g.stufe || "") ? g.stufe : null;   // gleiche Farbe überall = nur Tabellenstil
+  for (const g of all) g.stufeOk = stufen.size > 1 && /gelb|orange|rot|lila/.test(g.stufe || "") ? g.stufe : null;   // gleiche Farbe überall = nur Tabellenstil
+  const ST = all.map(huPegelStation), byId = Object.fromEntries(ST.map(s => [s.id, s]));
+  window.PEGEL_DATA = {stations: ST, updated: HUDATA.updated};
   const haupt = all.find(g => g.id === PEGEL_HAUPT[ORT.key]) || [...all].sort((a, b) => km(ORT.lat, ORT.lon, a.lat, a.lon) - km(ORT.lat, ORT.lon, b.lat, b.lon))[0];
-  const name = g => TR(g.name);
-  const zeile = (g, nr) => {
-    const d = g.aenderung, tt = d == null ? "" : Math.abs(d) >= 2 ? `<span class="pt ${d > 0 ? "up" : "dn"}">${d > 0 ? "▲ +" : "▼ "}${Math.round(d)} cm/24 h</span>` : `<span class="pt">${TR("gleich")}</span>`;
-    const st = stufe(g), ms = st ? `<span class="ms ms${{gelb:1, orange:2, rot:3, lila:4}[st]}">${TR("Alarmstufe")}</span>` : "";
+  const zeile = (g, nr, kompakt) => {
+    const s = byId[g.id], tr = g.stunden?.length > 3 ? pTrend(s) : null;
+    const d = tr ? tr.d : g.aenderung, std = tr ? Math.round(tr.hrs) : 24;
     const info = [`${Math.round(km(ORT.lat, ORT.lon, g.lat, g.lon))} km`, g.gewaesser, g.abfluss != null ? `${Math.round(g.abfluss)} m³/s` : "", g.wassertemp != null ? `${TR("Wasser")} ${f1(g.wassertemp)} °C` : ""].filter(Boolean).join(" · ");
-    return `<div class="pg"><div class="nm"><b>${nr ? `<span class="nr">${nr}</span>` : ""}${esc(name(g))} ${ms}</b><small>${esc(info)}</small></div><div class="pv"><b>${Math.round(g.stand)}</b> cm${tt}</div></div>`;
+    return flussZeile(s, nr, esc(info), d, std, kompakt);
   };
   const balaton = all.find(g => g.id === "442550" && g.wassertemp != null) || all.find(g => g.gewaesser === "Balaton" && g.wassertemp != null);
   const siofok = huStationen().find(x => /^Siófok$/.test(x.name) && x.wasser != null);
   const wt = balaton || siofok ? `<div class="rain3"><span><small>${TR("Balaton Wasser")}</small><b>${f1(siofok?.wasser ?? balaton.wassertemp)} °C</b></span><span><small>${TR("gemessen")}</small><b class="st">${siofok ? `Siófok, ${hhmm(new Date(siofok.at))}${UHR}` : `Siófok, ${TR("morgens")}`}</b></span>${all.find(g => g.id === "442600") ? `<span><small>${TR("Balaton (Mittel)")}</small><b>${Math.round(all.find(g => g.id === "442600").stand)} cm</b></span>` : ""}</div>` : "";
   const rest = all.filter(g => g !== haupt).sort((a, b) => km(ORT.lat, ORT.lon, a.lat, a.lon) - km(ORT.lat, ORT.lon, b.lat, b.lon));
+  const hs = byId[haupt.id], spark = hs.hist.length > 1 ? miniVerlauf(hs.hist.filter(x => Date.parse(x[0]) > Date.now() - 7 * 864e5)) : "";
+  const neu = all.filter(g => g.aktuell_zeit).map(g => g.aktuell_zeit).sort().at(-1);
   const datum = haupt.datum ? `${dm(new Date(haupt.datum + "T12:00:00"))}.` : "";
-  $("pegel").innerHTML = wt + `<div class="grp"><div class="grp-h">${TR("Wichtigster Pegel für {0}", esc(ORT.name))}</div>${zeile(haupt)}<div class="odl-spark">${miniVerlauf(haupt.verlauf)}</div></div>`
-    + `<div class="grp"><div class="grp-h">${TR("Weitere Pegel")} <small>${TR("nach Entfernung zu {0}", esc(ORT.name))}</small></div>${rest.map((g, i) => zeile(g, i + 1)).join("")}</div>`
-    + `<div class="unit">${TR("Wasserstand morgens 7 Uhr, {0} · Quelle: hydroinfo.hu (OVF)", datum)}</div>`;
+  const stand = neu ? ZW(`Stand ${hhmm(new Date(neu))}${UHR} (Stundenwerte vizugy.hu), sonst 7 Uhr`, `Frissítve ${hhmm(new Date(neu))} (órás értékek: vizugy.hu), egyébként reggel 7 óra`) : TR("Wasserstand morgens 7 Uhr, {0} · Quelle: hydroinfo.hu (OVF)", datum);
+  $("pegel").innerHTML = wt + `<div class="grp"><div class="grp-h">${TR("Wichtigster Pegel für {0}", esc(ORT.name))}</div>${zeile(haupt)}<div class="odl-spark">${spark}</div></div>`
+    + `<div class="grp"><div class="grp-h">${TR("Weitere Pegel")} <small>${TR("nach Entfernung zu {0}", esc(ORT.name))}</small></div>${rest.map((g, i) => zeile(g, i + 1, true)).join("")}</div>${karteLink("pegel")}${pegelHinweis(byId[haupt.id])}`
+    + `<div class="unit">${stand}${neu ? ZW(" · Quelle: OVF (hydroinfo.hu, vizugy.hu)", " · Forrás: OVF (hydroinfo.hu, vizugy.hu)") : ""} · ${ZW("Pegel antippen für den Verlauf", "koppintson a vízmércére az idősorért")}</div>`;
+  karteNeu("pegel");
 }
 /* UV-Index und Pollen Ungarn: Copernicus-Modell (CAMS) über Open-Meteo, je Ort, stündlich */
 let LUFT = null;
@@ -3070,7 +3162,6 @@ function regionAnwenden() {   // Texte, sichtbare Bereiche und Schalter passend 
   if (HU) {
     $("brand-txt").textContent = "Ungarn · Budapest · Balaton";
     $("h-heute").textContent = "Heute in Ungarn";
-    $("rad-quelle").textContent = "RainViewer · letzte 2 Stunden";
     $("warn-quelle").textContent = "MeteoAlarm";
     $("st-quelle").textContent = "100 km um den Ort, HungaroMet";
     $("odl-quelle").textContent = "HungaroMet-Messnetz";
@@ -3083,7 +3174,6 @@ function regionAnwenden() {   // Texte, sichtbare Bereiche und Schalter passend 
   if (AT) {
     $("brand-txt").textContent = "Tirol · Unterinntal · Zillertal";
     $("h-heute").textContent = "Heute in Tirol";
-    $("rad-quelle").textContent = "RainViewer · letzte 2 Stunden";
     $("warn-quelle").textContent = "GeoSphere Austria";
     $("st-quelle").textContent = "100 km um den Ort, AT und DE";
     for (const id of ["rueckblick", "rscale", "quellen-by", "fuss-by", "card-pegel", "card-odl"]) $(id).hidden = true;
@@ -3166,6 +3256,7 @@ function initOrt() {
     $("hours").innerHTML = ""; $("st-12h").innerHTML = "";
     $("odl").innerHTML = '<div class="load">Lade …</div>'; $("odl-spark").innerHTML = ""; $("odl-cz").innerHTML = ""; $("odl-skala").innerHTML = ""; ODLV.open = null; forceODL = true;
     $("rb-body").innerHTML = '<div class="load">Lade Archiv …</div>'; $("pegel").innerHTML = '<div class="load">Lade …</div>';
+    KARTE.da = {pegel: KARTE.da.pegel}; $("wind").innerHTML = ""; karteZeigen();
     refresh();
   });
 }
@@ -3251,74 +3342,6 @@ function baueWebcams() {
   });
 }
 /* ---------- Karten: kleine Lagekarte in den Details und große Kartenansicht je Bereich ---------- */
-const MAPS = new Set();
-function kartenUrl(lat, lon, name) {
-  return /iPhone|iPad|Macintosh/.test(navigator.userAgent)
-    ? `https://maps.apple.com/?ll=${lat},${lon}&q=${encodeURIComponent(name || "Messstelle")}`
-    : `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
-}
-function grundkarte(el, opts = {}) {
-  if (typeof L === "undefined") { el.innerHTML = '<div class="note">Karte nicht verfügbar.</div>'; return null; }
-  const gross = !!el.closest(".kgross");
-  const m = L.map(el, {zoomControl: gross || opts.zoom !== false, attributionControl: true, scrollWheelZoom: gross, dragging: gross || (opts.drag ?? !L.Browser.mobile),
-    touchZoom: gross || !L.Browser.mobile, doubleClickZoom: gross || !L.Browser.mobile, tap: false, ...opts.leaflet});
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 14, className: "darktiles",
-    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(m);
-  el._map = m; MAPS.add(m);
-  return m;
-}
-function kartenWeg(root) {   // Karten in einem Bereich sauber abbauen, bevor er neu gezeichnet wird
-  (root || document).querySelectorAll(".minimap, .bigmap, .kg-map").forEach(el => { if (el._map) { el._map.remove(); MAPS.delete(el._map); el._map = null; } });
-}
-function ortMarker(m) {
-  return L.circleMarker([ORT.lat, ORT.lon], {radius: 6, color: "#fff", weight: 2, fillColor: "#0b1220", fillOpacity: 1})
-    .bindTooltip(esc(ORT.name), {permanent: false}).addTo(m);
-}
-function miniKarte(el, lat, lon, name, farbe) {
-  const gross = !!el.closest(".kgross");
-  const m = grundkarte(el, {zoom: false, drag: false}); if (!m) return;
-  if (!gross) {
-    // Durchsichtige Schaltfläche über der ganzen kleinen Karte: Leaflet bekommt den Tipp gar nicht erst
-    el.insertAdjacentHTML("beforeend", `<button type="button" class="map-tap" aria-label="${ZW("Karte vergrößern", "Térkép nagyítása")}"><span>⤢ ${ZW("vergrößern", "nagyítás")}</span></button>`);
-    el.querySelector(".map-tap").addEventListener("click", e => { e.stopPropagation(); karteGross(name, box => miniKarte(box, lat, lon, name, farbe)); });
-  }
-  const p = L.circleMarker([lat, lon], {radius: 8, color: "#fff", weight: 2, fillColor: farbe || "#6fb7ff", fillOpacity: 1}).addTo(m);
-  p.bindTooltip(esc(name), {permanent: true, direction: "top", offset: [0, -8], className: "mmtip"});
-  ortMarker(m);
-  const d = km(ORT.lat, ORT.lon, lat, lon);
-  if (d > 0.3) {
-    L.polyline([[ORT.lat, ORT.lon], [lat, lon]], {color: "#ffffff", weight: 1.5, opacity: .6, dashArray: "4 5"}).addTo(m);
-    m.fitBounds([[ORT.lat, ORT.lon], [lat, lon]], {padding: [26, 26], maxZoom: 12});
-  } else m.setView([lat, lon], 12);
-  setTimeout(() => m.invalidateSize(), 60);
-}
-/* Karte groß: Vollbild-Ebene mit verschiebbarer, zoombarer Karte; Schließen mit ×, Hintergrund oder Zurück-Taste */
-function karteGross(titel, bauen) {
-  document.querySelector(".kgross")?.remove();
-  const ov = document.createElement("div"); ov.className = "kgross";
-  ov.innerHTML = `<div class="kg-in" role="dialog" aria-modal="true" aria-label="${esc(titel)}"><div class="kg-h"><b>${esc(titel)}</b><button type="button" class="kg-x" aria-label="${ZW("Schließen", "Bezárás")}">×</button></div><div class="kg-map"></div></div>`;
-  document.body.appendChild(ov); document.body.classList.add("noscroll");
-  const zu = () => { kartenWeg(ov); ov.remove(); document.body.classList.remove("noscroll"); removeEventListener("keydown", esc_); };
-  const esc_ = e => { if (e.key === "Escape") zu(); };
-  const offen = Date.now();   // der Klick, der das Fenster geöffnet hat, darf es nicht gleich wieder schließen
-  ov.addEventListener("click", e => { if (e.target.closest(".kg-x") || (e.target === ov && Date.now() - offen > 450)) zu(); });
-  addEventListener("keydown", esc_);
-  ov.querySelector(".kg-x").focus();
-  const el = ov.querySelector(".kg-map");
-  requestAnimationFrame(() => { bauen(el); setTimeout(() => el._map?.invalidateSize(), 120); });
-}
-function grossKnopf(titel, bauen) {   // Knopf oben rechts in den großen Kartenansichten
-  const b = document.createElement("button"); b.type = "button"; b.className = "kg-btn"; b.textContent = "⤢ Vollbild";
-  b.addEventListener("click", () => karteGross(titel, bauen));
-  return b;
-}
-/* Wert-Marken: kleine farbige Schilder mit Wert, wie bei hochwertigen Wetterkarten */
-function wertMarke(m, lat, lon, text, farbe, titel, onTap, dunkel) {
-  const ic = L.divIcon({className: "vm", html: `<span style="background:${farbe};color:${dunkel ? "#0b1220" : "#fff"}">${text}</span>`, iconSize: null});
-  const mk = L.marker([lat, lon], {icon: ic, title: titel, riseOnHover: true}).addTo(m);
-  if (onTap) mk.on("click", onTap);
-  return mk;
-}
 /* Temperaturfläche: Inverse-Distanz-Gewichtung zwischen den Stationen (Näherung), als halbdurchsichtiges Bild */
 function waermeFlaeche(pts, b) {
   const W = 160, H = Math.round(160 * (b.n - b.s) / ((b.e - b.w) * Math.cos(((b.n + b.s) / 2) * Math.PI / 180)));
@@ -3339,100 +3362,192 @@ function waermeFlaeche(pts, b) {
   g.putImageData(img, 0, 0);
   return c.toDataURL();
 }
-let TK_HEAT = (() => { try { return localStorage.getItem("wetter-heat") !== "0"; } catch { return true; } })();
-function tempKarte() {
-  const box = $("st-karte");
-  const pts = STN.filter(r => r.now && r.lat != null && r.dist != null && r.dist <= RADIUS / 1000);
-  kartenWeg(box);
-  box.innerHTML = `<div class="kv-bar"><label class="chk"><input type="checkbox" id="heat-chk" ${TK_HEAT ? "checked" : ""}> ${ZW("Temperaturfläche (Näherung)", "Hőmérsékleti felület (közelítés)")}</label></div>
-    <div class="bigmap"></div><div class="note">${ZW(`Schilder = gemessene Temperatur jetzt, ${pts.length} Stationen ${HU ? "HU" : "DE und CZ"}. Die Fläche ist zwischen den Stationen geschätzt; im Bergland weicht sie ab, weil die Höhe stark mitspielt.`, `Címkék = most mért hőmérséklet, ${pts.length} állomás (${HU ? "HU" : "DE és CZ"}). A felület az állomások között becsült; hegyvidéken eltér, mert a magasság erősen befolyásolja.`)}</div>`;
-  if (!pts.length) return;
-  const mapEl = box.querySelector(".bigmap");
-  mapEl.before(grossKnopf("Temperaturen um " + ORT.name, el => tempKarteBauen(el, pts)));
-  tempKarteBauen(mapEl, pts);
+function kartenUrl(lat, lon, name) {
+  return /iPhone|iPad|Macintosh/.test(navigator.userAgent)
+    ? `https://maps.apple.com/?ll=${lat},${lon}&q=${encodeURIComponent(name || "Messstelle")}`
+    : `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
 }
-function tempKarteBauen(el, pts) {
-  const m = grundkarte(el); if (!m) return;
-  const lats = pts.map(p => p.lat).concat(ORT.lat), lons = pts.map(p => p.lon).concat(ORT.lon);
-  const b = {s: Math.min(...lats) - .05, n: Math.max(...lats) + .05, w: Math.min(...lons) - .08, e: Math.max(...lons) + .08};
-  const heat = L.imageOverlay(waermeFlaeche(pts.map(p => ({lat: p.lat, lon: p.lon, t: p.now.t})), b), [[b.s, b.w], [b.n, b.e]], {opacity: .85, className: "heat"});
-  if (TK_HEAT) heat.addTo(m);
-  for (const p of pts) wertMarke(m, p.lat, p.lon, `${f1(p.now.t)}°`, tcol(p.now.t), `${p.name} (${p.land || ""})`, () =>
-    L.popup({closeButton: false}).setLatLng([p.lat, p.lon]).setContent(`<b>${esc(p.name)}</b><br>${f1(p.now.t)} °C · ${hhmm(p.now.at)}${UHR}<br>${p.land || ""}${p.hoehe != null ? " · " + Math.round(p.hoehe) + " m" : ""} · ${Math.round(p.dist)} km`).openOn(m), true);
-  ortMarker(m);
-  m.fitBounds([[b.s, b.w], [b.n, b.e]], {padding: [6, 6]});
+/* ---------- Eine Karte für alles: Umschalter Regen, Wind, Temperatur, Gewässer, Strahlung ---------- */
+const KARTEKEY = "wetter-karte";
+const EBENEN = [["regen", "Regen", "Eső"], ["wind", "Wind", "Szél"], ["temp", "Temperatur", "Hőmérséklet"]]
+  .concat(AT ? [] : [["pegel", "Gewässer", "Vizek"], ["odl", "Strahlung", "Sugárzás"]]);
+const EBENE_ICON = Object.fromEntries(Object.entries({
+  regen: "M7 14a4 4 0 0 1 .5-8 5 5 0 0 1 9.4 1.2A3.5 3.5 0 0 1 17 14M8 17l-1 3M12 17l-1 3M16 17l-1 3", wind: "M3 9h11a2.5 2.5 0 1 0-2.4-3.2M3 13h15a2.5 2.5 0 1 1-2.4 3.2M3 17h7",
+  temp: "M10 13.5V5a2 2 0 1 1 4 0v8.5a4 4 0 1 1-4 0zM12 9v8", pegel: "M3 8c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 13c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 18c2-2 4-2 6 0s4 2 6 0 4-2 6 0",
+  odl: "M12 12h.01M12 7a5 5 0 0 1 4.3 2.5M7.7 9.5A5 5 0 0 1 12 7M7.7 14.5a5 5 0 0 0 8.6 0M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"
+}).map(([k, d]) => [k, `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`]));
+const KARTE = {e: EBENEN.some(x => x[0] === lsGet(KARTEKEY)) ? lsGet(KARTEKEY) : "regen", g: null, marken: {}, blick: "", offen: null, da: {}};   // da = Daten für diese Ebene geladen
+const PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></svg>';
+function karteLink(e, key, p) {   // Knopf in den Listen: Ebene (und Messstelle) auf der gemeinsamen Karte zeigen
+  return `<button type="button" class="kz" data-e="${e}"${key != null ? ` data-k="${esc(key)}" data-lat="${p.lat}" data-lon="${p.lon}" data-n="${esc(p.name)}"` : ""}>${PIN}${key != null ? ZW("Auf der Karte zeigen", "Mutasd a térképen") : ZW("Alle auf der Karte ansehen", "Mind a térképen")}</button>`;
+}
+function karteMarke(key, lat, lon, html, stil, titel, popup, z) {
+  const mk = L.marker([lat, lon], {icon: L.divIcon({className: "vm", html: `<span ${stil}>${html}</span>`, iconSize: null}), title: titel, riseOnHover: true, zIndexOffset: z || 0});
+  mk.key = key; mk.bindPopup(popup, {closeButton: false}).addTo(KARTE.g); KARTE.marken[key] = mk;
+}
+const legende = (titel, paare) => `<div class="legend">${titel ? `<span>${titel}</span>` : ""}${paare.map(([c, t]) => `<span><i style="background:${c}"></i>${t}</span>`).join("")}</div>`;
+// Jede Ebene zeichnet ihre Marken und liefert: punkte (Ausschnitt), sum (ein Satz), teil (Legende und Hinweis), quelle
+const EBENE = {
+  wind: () => windEbene(), temp: () => tempEbene(), pegel: () => pegelEbene(), odl: () => odlEbene()
+};
+const nahGenug = (pts, kmMax, min) => { const n = pts.filter(p => p.dist <= kmMax); return n.length >= min ? n : pts; };
+function karteZeigen() {
+  const e = KARTE.e, regen = e === "regen", map = radarMap();
+  $("karte-wahl").innerHTML = EBENEN.map(([k, de, hu]) => `<button type="button" data-e="${k}" aria-pressed="${k === e}">${EBENE_ICON[k]}${ZW(de, hu)}</button>`).join("");
+  $("rad-sum").hidden = $("rad-teil").hidden = !regen;
+  $("karte-sum").hidden = $("karte-teil").hidden = regen;
+  $("wind-teil").hidden = e !== "wind" || !KARTE.da.wind || !WINDP.length;
+  let r = {punkte: [], sum: TR("Lade …"), teil: "", quelle: ""};
+  const offen = KARTE.offen;
+  if (map) { KARTE.g.clearLayers(); KARTE.marken = {}; regen ? RAD.g.addTo(map) : RAD.g.remove(); }
+  else $("radarmap").innerHTML = `<div class="note">${ZW("Karte nicht verfügbar.", "A térkép nem érhető el.")}</div>`;
+  if (regen) r.quelle = TR(HU || AT ? "RainViewer · letzte 2 Stunden" : "DWD · letzte Stunde und 2 h Vorhersage");
+  else if (KARTE.da[e] && map) r = EBENE[e]();
+  $("rad-quelle").textContent = r.quelle; $("karte-sum").innerHTML = r.sum; $("karte-teil").innerHTML = r.teil;
+  if (!map) return;
+  if (RAD.marker) RAD.marker.remove();
+  RAD.marker = L.circleMarker([ORT.lat, ORT.lon], {radius: 6, color: "#0c1426", weight: 2, fillColor: "#ffffff", fillOpacity: 1})
+    .bindTooltip(esc(ORT.name), {permanent: regen, direction: "right", className: "maplabel"}).addTo(map);
+  map.invalidateSize({pan: false});
+  const blick = ORT.key + "|" + e;      // Ausschnitt nur bei neuem Ort oder neuer Ebene setzen, nicht bei jeder Aktualisierung
+  if (KARTE.blick !== blick && (regen || r.punkte.length)) {
+    KARTE.blick = blick;
+    if (regen) map.setView([ORT.lat, ORT.lon], HU || AT ? 8 : 9, {animate: false});
+    else map.fitBounds(r.punkte.map(p => [p.lat, p.lon]).concat([[ORT.lat, ORT.lon]]), {paddingTopLeft: [50, 26], paddingBottomRight: [26, 26], maxZoom: 12, animate: false});
+  } else if (offen != null && KARTE.marken[offen]) KARTE.marken[offen].openPopup();
+}
+function karteNeu(e) { KARTE.da[e] = true; if (KARTE.e === e) karteZeigen(); }
+function karteEbene(e) { KARTE.e = e; lsSet(KARTEKEY, e); KARTE.offen = null; RAD.map?.closePopup(); KARTE.blick = ""; karteZeigen(); }
+function karteVoll(an) {
+  const c = $("card-karte"); c.classList.toggle("voll", an); document.body.classList.toggle("noscroll", an);
+  $("karte-voll").textContent = an ? "✕ " + ZW("Schließen", "Bezárás") : "⤢ " + ZW("Vollbild", "Teljes képernyő");
+  const m = RAD.map; if (!m) return;
+  for (const h of [m.dragging, m.scrollWheelZoom]) an || (h === m.dragging && !L.Browser.mobile) ? h.enable() : h.disable();   // im Seitenfluss bleibt das Wischen beim Scrollen
   setTimeout(() => m.invalidateSize(), 60);
-  const chk = document.getElementById("heat-chk");
-  if (chk && !el.closest(".kgross")) chk.onchange = e => {
-    TK_HEAT = e.target.checked; try { localStorage.setItem("wetter-heat", TK_HEAT ? "1" : "0"); } catch {}
-    TK_HEAT ? heat.addTo(m) : heat.remove();
-  };
 }
-/* Liste | Karte bei Gewässer und Strahlung */
-const ANSICHT = {pegel: "liste", odl: "liste"};
-function ansichtSchalter(bereich) {
-  return `<div class="seg ansicht" data-bereich="${bereich}"><button type="button" data-v="liste" aria-pressed="${ANSICHT[bereich] === "liste"}">${ZW("Liste", "Lista")}</button><button type="button" data-v="karte" aria-pressed="${ANSICHT[bereich] === "karte"}">${TR("Karte")}</button></div>`;
+function karteHin() { $("card-karte").scrollIntoView({behavior: "smooth", block: "start"}); }
+function karteStelle(d) {   // aus einer Liste: Ebene wählen, auf die Messstelle zoomen und ihr Schild öffnen
+  karteEbene(d.e); karteHin();
+  if (!d.k || !RAD.map) return;
+  RAD.map.setView([+d.lat, +d.lon], 10, {animate: false});
+  if (KARTE.marken[d.k]) KARTE.marken[d.k].openPopup();
+  else L.popup({closeButton: false}).setLatLng([+d.lat, +d.lon]).setContent(`<b>${esc(d.n)}</b>`).openOn(RAD.map);
 }
-function ansichtAnwenden(bereich) {
-  const root = $(bereich); if (!root) return;
-  const lv = root.querySelector(".lv"), kv = root.querySelector(".kv"); if (!lv || !kv) return;
-  const karte = ANSICHT[bereich] === "karte";
-  lv.hidden = karte; kv.hidden = !karte;
-  root.querySelectorAll(".ansicht button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === ANSICHT[bereich]));
-  kartenWeg(kv);
-  kv.querySelector(".kg-btn")?.remove();
-  if (karte) {
-    const bau = bereich === "pegel" ? pegelKarte : odlKarte, el = kv.querySelector(".bigmap");
-    el.before(grossKnopf(TR(bereich === "pegel" ? "Gewässer" : "Strahlung"), bau));
-    bau(el);
-  }
-}
-function zurListe(bereich, sel) {   // Tipp auf "Details" im Kartenschild: zur Liste wechseln und Zeile aufklappen
-  const ov = document.querySelector(".kgross"); if (ov) { kartenWeg(ov); ov.remove(); document.body.classList.remove("noscroll"); }
-  ANSICHT[bereich] = "liste"; ansichtAnwenden(bereich);
+function zurListe(bereich, sel) {   // Tipp auf "Details" im Kartenschild: Zeile in der Liste aufklappen
+  karteVoll(false); RAD.map?.closePopup();
   const row = $(bereich).querySelector(sel); if (!row) return;
   const det = row.closest("details"); if (det) det.open = true;
-  row.click(); row.scrollIntoView({behavior: "smooth", block: "center"});
+  if (row.getAttribute("aria-expanded") !== "true") row.click();
+  row.scrollIntoView({behavior: "smooth", block: "center"});
 }
-function pegelKarte(el) {
-  const LG = ARC.pegelLage || {}, st = (window.PEGEL_DATA?.stations || []).filter(s => LG[s.id]);
-  const m = grundkarte(el); if (!m || !st.length) return;
-  for (const s of st) {
-    const tr = pTrend(s), sp = SPEICHER[s.id];
-    let farbe = "#4f86c6", txt = s.level != null ? `${Math.round(s.level)}` : f1(s.flow);
-    if (sp && s.level != null) { const z = sp.zeile(s.level, sp.wert(s.level)); txt = z.big; farbe = "#3c7d8f"; }
-    else if (tr && tr.d >= 5) farbe = "#c98a2b";
-    if (s.stage > 0) farbe = ["#e3c13b", "#e88a2e", "#d9473b", "#9c3fc9"][Math.min(4, s.stage) - 1];
-    const L_ = LG[s.id];
-    wertMarke(m, L_.lat, L_.lon, txt, farbe, s.name, () => L.popup({closeButton: false}).setLatLng([L_.lat, L_.lon]).setContent(
-      `<b>${esc(s.name)}</b> <small>${esc(s.river)}</small><br>${sp && s.level != null ? sp.zeile(s.level, sp.wert(s.level)).big : s.level != null ? Math.round(s.level) + " cm" : f1(s.flow) + " m³/s"}${tr && Math.abs(tr.d) >= 2 ? ` · ${tr.d > 0 ? "▲" : "▼"} ${Math.abs(Math.round(tr.d))} cm` : ""}${s.stage > 0 ? ` · Meldestufe ${s.stage}` : ""}<br>${Math.round(km(ORT.lat, ORT.lon, L_.lat, L_.lon))} km · <a href="#" data-zu="${esc(s.id)}">Details ›</a>`).openOn(m), farbe === "#e3c13b");
+function tempEbene() {
+  const pts = STN.filter(r => r.now && r.lat != null && r.dist != null && r.dist <= RADIUS / 1000);
+  if (!pts.length) return {punkte: [], sum: ZW("Gerade keine Temperaturwerte.", "Jelenleg nincs hőmérsékleti adat."), teil: "", quelle: ""};
+  const lats = pts.map(p => p.lat).concat(ORT.lat), lons = pts.map(p => p.lon).concat(ORT.lon);
+  const b = {s: Math.min(...lats) - .05, n: Math.max(...lats) + .05, w: Math.min(...lons) - .08, e: Math.max(...lons) + .08};
+  L.imageOverlay(waermeFlaeche(pts.map(p => ({lat: p.lat, lon: p.lon, t: p.now.t})), b), [[b.s, b.w], [b.n, b.e]], {opacity: .7, className: "heat", interactive: false}).addTo(KARTE.g);
+  for (const p of pts) karteMarke(p.name, p.lat, p.lon, `${f1(p.now.t)}°`, `style="background:${tcol(p.now.t)};color:#0b1220"`, p.name,
+    `<b>${esc(p.name)}</b><br>${f1(p.now.t)} °C · ${hhmm(p.now.at)}${UHR}<br>${p.land || ""}${p.hoehe != null ? " · " + Math.round(p.hoehe) + " m" : ""} · ${Math.round(p.dist)} km`);
+  const k = pts.reduce((a, c) => c.now.t < a.now.t ? c : a), w = pts.reduce((a, c) => c.now.t > a.now.t ? c : a);
+  return {punkte: nahGenug(pts, 40, 6), quelle: ZW(`100 km um ${ORT.name}`, `${ORT.name} 100 km-es körzete`),
+    sum: ZW(`Am kältesten <b>${f1(k.now.t)}°</b> ${esc(k.name)}, am wärmsten <b>${f1(w.now.t)}°</b> ${esc(w.name)}.`, `Leghidegebb: <b>${f1(k.now.t)}°</b> ${esc(k.name)}, legmelegebb: <b>${f1(w.now.t)}°</b> ${esc(w.name)}.`),
+    teil: `<div class="note">${ZW("Schilder = gemessen. Die Farbfläche dazwischen ist geschätzt.", "Címkék = mért értékek. A köztük lévő színes felület becslés.")}</div>`};
+}
+function pegelEbene() {
+  const st = (window.PEGEL_DATA?.stations || []).map(s => ({s, l: pLage(s)})).filter(x => x.l).map(x => ({s: x.s, lat: x.l.lat, lon: x.l.lon, dist: km(ORT.lat, ORT.lon, x.l.lat, x.l.lon)})).sort((a, b) => a.dist - b.dist);
+  for (const {s, lat, lon, dist} of st) {
+    const tr = pTrend(s), sp = SPEICHER[s.id] && s.level != null ? SPEICHER[s.id].stand(s.level) : null;
+    const lage = flussLage(s), farbe = sp ? "#3c7d8f" : lage ? lage.farbe : "#6b7a94";
+    const wert = sp ? `${ZW("ca.", "kb.")} ${Math.round(sp.p)} % ${ZW("voll", "tele")}` : s.level != null ? (lage ? `<b>${lage.wort}</b>, ` : "") + Math.round(s.level) + " cm" : f1(s.flow) + " m³/s";
+    karteMarke(s.id, lat, lon, sp ? Math.round(sp.p) + " %" : s.level != null ? `${Math.round(s.level)}` : f1(s.flow), `style="background:${farbe};color:#fff"`, s.name,
+      `<b>${esc(s.name)}</b>${sp ? "" : ` <small>${esc(s.river)}</small>`}<br>${wert}${!sp && tr && Math.abs(tr.d) >= 2 ? ` · ${tr.d > 0 ? "▲" : "▼"} ${Math.abs(Math.round(tr.d))} cm` : ""}${lage?.bis ? "<br>" + lage.bis : ""}<br>${Math.round(dist)} km · <a href="#" data-zu="pegel" data-k="${esc(s.id)}">${ZW("Verlauf", "Idősor")} ›</a>`, s.stage > 0 ? 900 : sp ? 500 : 0);
   }
-  m.on("popupopen", e => e.popup.getElement().querySelector("[data-zu]")?.addEventListener("click", ev => { ev.preventDefault(); m.closePopup(); zurListe("pegel", `.pgx[data-id="${ev.target.dataset.zu}"]`); }));
-  ortMarker(m);
-  // Ausschnitt: die 10 nächsten Pegel um den Ort; weitere sieht man beim Verschieben/Herauszoomen
-  const nah = st.map(s => [LG[s.id].lat, LG[s.id].lon]).sort((a, b) => km(ORT.lat, ORT.lon, ...a) - km(ORT.lat, ORT.lon, ...b)).slice(0, 10);
-  m.fitBounds(nah.concat([[ORT.lat, ORT.lon]]), {padding: [24, 24]}); setTimeout(() => m.invalidateSize(), 60);
+  const ms = st.filter(x => x.s.stage > 0);
+  return {punkte: st.slice(0, 10), quelle: HU ? "OVF" : ZW("Hochwassernachrichtendienst Bayern", "bajor árvízjelző szolgálat"),
+    sum: !st.length ? ZW("Gerade keine Pegelwerte.", "Jelenleg nincs vízállásadat.") : ms.length ? ZW(`<b>Meldestufe</b> an ${ms.map(x => esc(x.s.name)).join(", ")}.`, `<b>Készültség</b>: ${ms.map(x => esc(x.s.name)).join(", ")}.`) : ZW("<b>Kein Hochwasser</b> gemeldet.", "<b>Nincs árvízi készültség.</b>"),
+    teil: legende(ZW("Wasserstand in cm:", "Vízállás cm-ben:"), ["niedrig", "normal", "erhoeht", "hoch"].map(k => [LAGEN[k][0], ZW(LAGEN[k][1], LAGEN[k][2])]).concat([["#d9473b", HU ? TR("Alarmstufe") : ZW("Meldestufe", "jelzőszint")]]).concat(HU ? [] : [["#3c7d8f", ZW("See: % voll", "tó: % tele")]]))};
 }
 function odlFarbe(s) {
   const r = s.mittel7 ? s.wert / s.mittel7 : 1;
   return s.wert >= 0.6 || r > 3 ? "#d9473b" : r > 1.5 ? "#c9a227" : "#3f9d6b";
 }
-function odlKarte(el) {
-  const all = [...(ARC.odlAkt?.orte?.[ortKey()] || []), ...(ARC.odlAkt?.cz?.[ortKey()] || []).map(s => ({...s, cc: "CZ"})), ...(ARC.odlAkt?.weitere?.[ortKey()] || [])]
-    .filter(s => s.lat != null && s.wert != null);
-  const m = grundkarte(el); if (!m || !all.length) return;
-  for (const s of all) wertMarke(m, s.lat, s.lon, fmt3(s.wert), odlFarbe(s), s.name, () => L.popup({closeButton: false}).setLatLng([s.lat, s.lon]).setContent(
-    `<b>${esc(s.name)}</b> ${s.cc === "CZ" ? "<small>CZ</small>" : ""}<br>${fmt3(s.wert)} µSv/h${s.mittel7 ? ` · Wochenmittel ${fmt3(s.mittel7)}` : ""}<br>${Math.round(s.km)} km${ODLV.sonden[s.kenn] ? ` · <a href="#" data-zu="${esc(s.kenn)}">Details ›</a>` : ""}`).openOn(m));
-  m.on("popupopen", e => e.popup.getElement().querySelector("[data-zu]")?.addEventListener("click", ev => { ev.preventDefault(); m.closePopup(); zurListe("odl", `.odx[data-kenn="${ev.target.dataset.zu}"]`); }));
-  ortMarker(m);
-  const nah = all.slice().sort((a, b) => a.km - b.km).slice(0, 10).map(s => [s.lat, s.lon]);
-  m.fitBounds(nah.concat([[ORT.lat, ORT.lon]]), {padding: [24, 24]}); setTimeout(() => m.invalidateSize(), 60);
+function odlEbene() {
+  const all = (HU ? ODLHU.map(s => ({...s, mittel7: s.mittel})) : [...(ARC.odlAkt?.orte?.[ortKey()] || []), ...(ARC.odlAkt?.cz?.[ortKey()] || []).map(s => ({...s, cc: "CZ"})), ...(ARC.odlAkt?.weitere?.[ortKey()] || [])])
+    .filter(s => s.lat != null && s.wert != null).sort((a, b) => a.km - b.km);
+  for (const s of all) karteMarke(s.kenn, s.lat, s.lon, fmt3(s.wert), `style="background:${odlFarbe(s)};color:#fff"`, s.name,
+    `<b>${esc(s.name)}</b>${s.cc === "CZ" ? " <small>CZ</small>" : ""}<br>${fmt3(s.wert)} µSv/h${s.mittel7 ? ` · ${HU ? ZW("24-h-Mittel", "24 órás átlag") : ZW("Wochenmittel", "heti átlag")} ${fmt3(s.mittel7)}` : ""}<br>${Math.round(s.km)} km${!HU && ODLV.sonden[s.kenn] ? ` · <a href="#" data-zu="odl" data-k="${esc(s.kenn)}">${ZW("Verlauf", "Idősor")} ›</a>` : ""}`);
+  const auf = all.filter(s => odlFarbe(s) !== "#3f9d6b");
+  return {punkte: all.slice(0, 10), quelle: HU ? "HungaroMet" : ZW("BfS und SÚRO", "BfS és SÚRO"),
+    sum: !all.length ? TR("Keine Strahlungswerte in der Nähe.") : auf.length ? ZW(`<b>Erhöht</b> an ${auf.length} von ${all.length} Messstellen.`, `<b>Emelkedett</b> ${auf.length} / ${all.length} mérőponton.`) : ZW(`<b>Alles im natürlichen Bereich</b> an ${all.length} Messstellen.`, `<b>Minden a természetes tartományban</b>, ${all.length} mérőpont.`),
+    teil: legende("µSv/h:", [["#3f9d6b", ZW("natürlich", "természetes")], ["#c9a227", ZW("erhöht, meist durch Regen", "emelkedett, többnyire eső miatt")], ["#d9473b", ZW("auffällig", "feltűnő")]])};
 }
 function initKarten() {
-  document.addEventListener("click", e => {
-    const b = e.target.closest(".ansicht button[data-v]"); if (!b) return;
-    const bereich = b.closest(".ansicht").dataset.bereich; ANSICHT[bereich] = b.dataset.v; ansichtAnwenden(bereich);
+  document.addEventListener("click", ev => {
+    const w = ev.target.closest("#karte-wahl button[data-e]"); if (w) { karteEbene(w.dataset.e); return; }
+    const k = ev.target.closest(".kz[data-e]"); if (k) { karteStelle(k.dataset); return; }
+    const z = ev.target.closest("a[data-zu]"); if (z) { ev.preventDefault(); zurListe(z.dataset.zu, `${z.dataset.zu === "pegel" ? ".pgx[data-id" : ".odx[data-kenn"}="${z.dataset.k}"]`); return; }
+    if (ev.target.closest("#karte-voll")) karteVoll(!$("card-karte").classList.contains("voll"));
+    if (ev.target.closest(".wind-mehr")) { windAlle = !windAlle; windListe(); }
+    if (ev.target.closest("#cur [data-wind]")) { karteEbene("wind"); karteHin(); }
   });
+  document.addEventListener("keydown", ev => {
+    if (ev.key === "Escape" && $("card-karte").classList.contains("voll")) karteVoll(false);
+    if ((ev.key === "Enter" || ev.key === " ") && ev.target.closest?.("#cur [data-wind]")) { ev.preventDefault(); karteEbene("wind"); karteHin(); }
+  });
+  karteZeigen();
+}
+
+/* ---------- Wind im Umkreis: Messwerte der Stationen, im Bayerwald ergänzt um die DWD-Vorhersage je Ort ---------- */
+const WIND_KM = HU ? 50 : 100;   // Ungarn hat ein dichtes Messnetz, sonst melden nur wenige Stationen Wind
+const WIND_STUFEN = [[65, "#ef5a4b"], [50, "#e88a2e"], [35, "#d9b53f"], [20, "#5fb3a1"], [0, "#8ea2c2"]];   // Böen km/h; 50 = Windböen, 65 = Sturmböen (DWD)
+const WIND_LISTE = 10;
+let WINDP = [], windAlle = false;
+const windStaerke = p => Math.max(p.wind.g ?? 0, p.wind.v);
+const windFarbe = p => WIND_STUFEN.find(s => Math.round(windStaerke(p)) >= s[0])[1];
+const windPfeil = w => w.d == null || w.v < 1 ? "" : `<svg viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(${Math.round(w.d) + 180}deg)"><path d="M12 2l6 11h-4v9h-4v-9H6z" fill="currentColor"/></svg> `;
+function windWert(w) {   // nur selbst gemessene Werte, keine von Nachbarstationen übernommenen
+  for (const n of [10, 30, 60]) {
+    const f = "wind_speed_" + n, d = "wind_direction_" + n, g = "wind_gust_speed_" + n;
+    if (w[f] != null && isMeasured(w, f)) return {v: w[f], d: isMeasured(w, d) ? w[d] : null, g: isMeasured(w, g) ? w[g] : null, at: new Date(w.timestamp)};
+  }
+  return null;
+}
+async function windOrte() {   // Vorhersage für die nächste volle Stunde; Orte mit demselben Vorhersagepunkt nur einmal, der gewählte Ort zuerst
+  if (HU || AT) return [];
+  const von = new Date(Math.ceil(Date.now() / 36e5) * 36e5), bis = new Date(von.getTime() + 36e5);
+  const orte = Object.entries(ORTE).sort((a, b) => (b[0] === ORT.key) - (a[0] === ORT.key));
+  const roh = await pool(orte, 4, async ([, o]) => {
+    const d = await getJSON("/weather", {lat: o.lat, lon: o.lon, date: von.toISOString(), last_date: bis.toISOString()});
+    const q = new Set((d.sources || []).filter(x => x.observation_type === "forecast").map(x => x.id));
+    const w = (d.weather || []).find(x => q.has(x.source_id) && x.wind_speed != null && isMeasured(x, "wind_speed"));
+    return w ? {name: o.name, land: "DE", vh: true, punkt: w.source_id, lat: o.lat, lon: o.lon, dist: km(ORT.lat, ORT.lon, o.lat, o.lon),
+      wind: {v: w.wind_speed, d: w.wind_direction, g: w.wind_gust_speed, at: new Date(w.timestamp)}} : null;
+  });
+  const da = new Set();
+  return roh.filter(x => x && !da.has(x.punkt) && da.add(x.punkt));
+}
+function renderWind(mess, vh) {
+  const nah = mess.filter(p => p.lat != null && p.dist != null && p.dist <= WIND_KM);
+  WINDP = nah.concat(vh.filter(v => !nah.some(p => km(p.lat, p.lon, v.lat, v.lon) < 4)))   // Messwert geht vor Vorhersage
+    .sort((a, b) => windStaerke(b) - windStaerke(a));
+  windListe();
+  karteNeu("wind");
+}
+function windListe() {
+  const lv = $("wind"), rows = windAlle ? WINDP : WINDP.slice(0, WIND_LISTE);
+  lv.innerHTML = rows.map((p, i) => `<div class="rr wr" style="--wc:${windFarbe(p)}"><span class="rk">${i + 1}</span><span class="rn"><b>${esc(p.name)}</b><small>${Math.round(p.dist)} km${p.hoehe != null ? ` · ${Math.round(p.hoehe)} m` : ""} · ${p.vh ? ZW("Vorhersage", "előrejelzés") + " " : ""}${hhmm(p.wind.at)}</small></span>
+    <span class="rv">${windPfeil(p.wind)}${f0(p.wind.v)} <small>${p.wind.v < 1 ? "" : dir(p.wind.d)}</small></span><span class="pill${p.vh ? " vh" : ""}">${p.wind.g != null ? `${ZW("Böen", "Lökés")} ${f0(p.wind.g)}` : "–"}</span></div>`).join("")
+    + (WINDP.length > WIND_LISTE ? `<button type="button" class="wind-mehr">${windAlle ? ZW("Weniger anzeigen", "Kevesebb") : ZW(`Alle ${WINDP.length} anzeigen`, `Mind a ${WINDP.length} megjelenítése`)}</button>` : "");
+}
+function windEbene() {
+  WINDP.forEach((p, i) => karteMarke("w" + i, p.lat, p.lon, windPfeil(p.wind) + f0(p.wind.v), `class="wv${p.vh ? " vh" : ""}" style="--wc:${windFarbe(p)}${p.vh ? "" : `;background:${windFarbe(p)}`}"`, p.name,
+    `<b>${esc(p.name)}</b><br>${TR("Wind")} ${f0(p.wind.v)} km/h${p.wind.v < 1 ? "" : " " + dir(p.wind.d)}${p.wind.g != null ? `<br>${TR("Böen")} ${f0(p.wind.g)} km/h` : ""}<br>${p.vh ? ZW("Vorhersage für", "előrejelzés:") : ZW("gemessen", "mérve:")} ${hhmm(p.wind.at)}${UHR}<br>${p.hoehe != null ? Math.round(p.hoehe) + " m · " : ""}${Math.round(p.dist)} km`, Math.round(windStaerke(p)) * 20));
+  const top = WINDP.find(p => !p.vh && p.wind.g != null), hatVh = WINDP.some(p => p.vh);
+  return {punkte: nahGenug(WINDP, 50, 6), quelle: ZW(`${WIND_KM} km um ${ORT.name}`, `${ORT.name} ${WIND_KM} km-es körzete`),
+    sum: !WINDP.length ? ZW("Gerade meldet keine Station in der Nähe Wind.", "Jelenleg egyik közeli állomás sem jelent szelet.")
+      : top ? ZW(`Stärkste Böen: <b>${f0(top.wind.g)} km/h</b>, ${esc(top.name)}.`, `Legerősebb széllökés: <b>${f0(top.wind.g)} km/h</b>, ${esc(top.name)}.`) : "",
+    teil: !WINDP.length ? "" : legende(ZW("Böen km/h:", "Széllökés km/h:"), WIND_STUFEN.slice().reverse().map(([ab, c]) => [c, ab ? ZW("ab " + ab, ab + "-tól") : ZW("unter 20", "20 alatt")]))
+      + `<div class="note">${ZW("Zahl = Wind in km/h. Der Pfeil zeigt, wohin er weht.", "Szám = szél km/h-ban. A nyíl azt mutatja, merre fúj.")}${hatVh ? " " + ZW("Gestrichelt = Vorhersage, nicht gemessen.", "Szaggatott = előrejelzés, nem mért érték.") : ""}</div>`};
 }
 
 /* Temperaturverlauf einer Station: Deutschland direkt beim DWD (Bright Sky), Tschechien aus der eigenen Mitschrift */
@@ -3478,7 +3593,7 @@ async function stVerlauf(box, r) {
     const n = pts.length, span = (pts.at(-1).t - pts[0].t) / 864e5, step = Math.max(1, Math.round(n / Math.max(1, span) * (span > 3 ? 2 : 1)));
     box.innerHTML = seg + sum + '<div class="rbc"></div>' + foot;
     drawChart(box.querySelector(".rbc"), {n, h: 160, aria: `Temperatur ${r.name}`, yFmt: yF,
-      xLabel: i => { const k = n - 1 - i; return k === 0 ? "jetzt" : (k % step === 0 && i > n * 0.08 && k > n * 0.12 ? tag(pts[i].t).replace(/\.$/, "") : null); },
+      xLabel: i => { const k = n - 1 - i; return k === 0 ? ZW("jetzt", "most") : (k % step === 0 && i > n * 0.08 && k > n * 0.12 ? tag(pts[i].t).replace(/\.$/, "") : null); },
       layers: [{type: "line", vals, color: "#f2a65a", width: 1.8, dots: n < 12}],
       tip: i => `<b>${tag(pts[i].t)} ${hhmm(pts[i].t)}</b><span class="tt" style="color:#f2a65a">${f1(vals[i])} °C</span>`});
     return;
@@ -3504,12 +3619,11 @@ function initTabs() {
   $("st-tabs").addEventListener("click", e => {
     const b = e.target.closest("button[data-p]"); if (!b) return;
     document.querySelectorAll("#st-tabs button").forEach(x => { x.setAttribute("aria-selected", x === b); $(x.dataset.p).hidden = x !== b; });
-    if (b.dataset.p === "st-karte") tempKarte();
   });
   const card = $("st-tabs").closest(".card");
   const auf = row => {
     const offen = row.nextElementSibling?.classList.contains("st-det");
-    card.querySelectorAll(".st-det").forEach(x => { kartenWeg(x); x.remove(); });
+    card.querySelectorAll(".st-det").forEach(x => x.remove());
     card.querySelectorAll(".sti[aria-expanded]").forEach(x => x.removeAttribute("aria-expanded"));
     card.querySelectorAll(".stg.auf").forEach(x => x.classList.remove("auf"));
     if (offen) return;
@@ -3518,11 +3632,10 @@ function initTabs() {
     row.setAttribute("aria-expanded", "true");
     const d = document.createElement("div"); d.className = "st-det";
     d.innerHTML = `<div class="vl-body"></div>`
-      + (r.lat != null ? `<div class="subh">${TR("Lage")}</div><div class="minimap"></div><a class="maplink" href="${kartenUrl(r.lat, r.lon, r.name)}" target="_blank" rel="noopener">${TR("In Karten-App öffnen ↗")}</a>` : "")
+      + (r.lat != null ? `${karteLink("temp", r.name, r)}<a class="maplink" href="${kartenUrl(r.lat, r.lon, r.name)}" target="_blank" rel="noopener">${TR("In Karten-App öffnen ↗")}</a>` : "")
       + `<div class="note">${r.land === "HU" ? TR("HungaroMet (ungarischer Wetterdienst)") : r.land === "CZ" ? ZW("Tschechischer Wetterdienst ČHMÚ", "Cseh meteorológiai szolgálat (ČHMÚ)") : ZW("Deutscher Wetterdienst (über Bright Sky)", "Német Meteorológiai Szolgálat (Bright Sky-on át)")}${r.hoehe != null ? " · " + Math.round(r.hoehe) + (LANG === "hu" ? " m tszf." : " m ü. NN") : ""}${r.dist != null ? " · " + Math.round(r.dist) + " " + TR("km von") + " " + esc(ORT.name) : ""}</div>`;
     row.after(d); d.dataset.si = row.dataset.si;
     stVerlauf(d.querySelector(".vl-body"), r);
-    if (r.lat != null) miniKarte(d.querySelector(".minimap"), r.lat, r.lon, r.name, tcol(r[row.dataset.f]?.t ?? r.now?.t));
   };
   card.addEventListener("click", e => {
     const b = e.target.closest(".st-det .seg button[data-r]");
