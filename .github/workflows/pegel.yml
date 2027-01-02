@@ -1,15 +1,15 @@
 name: Daten abholen (Pegel, UV, Pollen, Polarlicht, Ungarn)
 on:
   schedule:
-    - cron: "7,37 * * * *"   # zweimal pro Stunde
+    - cron: "7,37 * * * *"   # GitHub startet das nur alle paar Stunden; den Takt hält der Auftrag "naechster" unten
   workflow_dispatch:
   push:
     paths: ["scripts/**", ".github/workflows/pegel.yml"]
 permissions:
   contents: write
-concurrency: pegel
 jobs:
   pegel:
+    concurrency: pegel   # nie zwei Abrufe gleichzeitig
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -46,3 +46,34 @@ jobs:
           for f in extra.json hu.json; do [ -f "$f" ] && git add "$f"; done
           git diff --cached --quiet || git commit -m "Daten $(TZ=Europe/Berlin date '+%d.%m. %H:%M')"
           git pull --rebase -q && git push
+  # Startet den nächsten Abruf zur nächsten Minute 7 oder 37. Der Zeitplan oben bleibt als Sicherheitsnetz:
+  # Reißt die Kette ab, setzt der nächste geplante Lauf sie wieder in Gang.
+  # Ausschalten: Actions -> diesen Workflow deaktivieren ("Disable workflow").
+  naechster:
+    needs: pegel
+    if: always() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      API: repos/${{ github.repository }}/actions/workflows/pegel.yml
+    steps:
+      - name: Bis zum nächsten Takt warten
+        run: |
+          jetzt=$(date +%s); halb=1800; versatz=420
+          ziel=$(( ((jetzt - versatz) / halb + 1) * halb + versatz ))
+          [ $((ziel - jetzt)) -lt 300 ] && ziel=$((ziel + halb))
+          echo "Nächster Abruf: $(TZ=Europe/Berlin date -d @$ziel '+%H:%M')"
+          sleep $((ziel - jetzt))
+      - name: Nächsten Abruf starten
+        run: |
+          for i in 1 2 3 4 5; do
+            if neu=$(gh api "$API/runs?per_page=1&branch=main" --jq '.workflow_runs[0].run_number'); then
+              if [ "$neu" -gt "$GITHUB_RUN_NUMBER" ]; then echo "Lauf $neu führt die Kette weiter"; exit 0; fi
+              gh api -X POST "$API/dispatches" -f ref=main && exit 0
+            fi
+            sleep 30
+          done
+          exit 1

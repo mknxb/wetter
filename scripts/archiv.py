@@ -36,6 +36,8 @@ ORTE = {
     "zwiesel":    ("Zwiesel", 49.0236, 13.2312),
     "regen":      ("Regen", 48.9700, 13.1270),
     "deggendorf": ("Deggendorf", 48.8353, 12.9644),
+    "straubing":  ("Straubing", 48.8817, 12.5697),
+    "rain":       ("Rain bei Straubing", 48.9000, 12.4700),
 }
 SEIT = "1991-01-01"
 KL = "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/daily/kl/"
